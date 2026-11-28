@@ -8905,6 +8905,17 @@
             .vhs[data-scene="p5_battle"] .vhs-sub {
                 bottom: max(9vh, calc(env(safe-area-inset-bottom) + 128px));
             }
+            /* Подсказка управления переносится по строкам и целиком влезает на экран телефона */
+            .vhs[data-scene="p5_battle"] .vhs-prompt {
+                width: max-content;
+                max-width: calc(100vw - 32px);
+                box-sizing: border-box;
+                border-radius: 14px;
+                letter-spacing: 0.04em;
+                line-height: 1.3;
+                text-align: center;
+                white-space: normal;
+            }
         }
 </style>
 </head>

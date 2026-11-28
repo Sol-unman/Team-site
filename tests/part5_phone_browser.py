@@ -21,6 +21,10 @@ async def main():
         await pg.get_by_text('Войти в архив', exact=True).tap()
         await pg.evaluate("triggerVHSEnding('p5_battle')")
         await pg.wait_for_function("vhs && vhs.scene === 'p5_battle' && vhs.p5 && vhs.p5.stage === 'fight'", timeout=15000)
+        # 0. The control hint fits the upright phone screen in full
+        hint = await pg.evaluate("(() => { const e = $('vhs-prompt'), b = e.getBoundingClientRect(); return {l: b.left, r: b.right, sw: e.scrollWidth, cw: e.clientWidth, hidden: e.hidden}; })()")
+        assert not hint['hidden'] and hint['l'] >= 0 and hint['r'] <= 390 and hint['sw'] <= hint['cw'], hint
+        await pg.screenshot(path=os.path.join(OUT, 'phone_hint_390.png'))
         cdp = await ctx.new_cdp_session(pg)
         touch = lambda typ, pts: cdp.send('Input.dispatchTouchEvent', {'type': typ, 'touchPoints': pts})
         px = "[vhs.p5.x * Math.min(innerWidth, innerHeight), vhs.p5.y * Math.min(innerWidth, innerHeight)]"
