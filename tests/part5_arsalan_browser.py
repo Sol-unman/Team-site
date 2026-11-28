@@ -13,6 +13,10 @@ async def main():
   await pg.locator('#dev-search-input').fill('Битва')
   await pg.get_by_role('button',name='⚔️ VHS: часть V · Битва (сразу)',exact=True).click()
   await pg.wait_for_function("vhs && vhs.scene === 'p5_battle' && vhs.p5")
+  await pg.wait_for_function("vhs.p5.lenFixed && vhs.p5.song && !vhsSnd('p5song').paused && vhsSnd('p5song').currentTime > .1")
+  audio = await pg.evaluate("() => ({duration:vhsSnd('p5song').duration, battleLength:vhs.p5.L, playing:!vhsSnd('p5song').paused, source:vhsSnd('p5song').getAttribute('src')})")
+  assert 95 < audio['duration'] < 97 and abs(audio['battleLength']-audio['duration']) < .1, audio
+  assert audio['playing'] and audio['source']=='part5_song.mp3',audio
   # Advance only the battle clock, not the phase or rendering logic.
   await pg.evaluate('vhs.p5.t=vhs.p5.L*0.21; vhs.p5.inv=30')
   await pg.wait_for_function("vhs.p5.phase===1 && vhs.p5.stage==='fight' && vhs.p5.ghosts[1].a > .9")
@@ -29,6 +33,6 @@ async def main():
    await pg.screenshot(path=os.path.join(os.environ.get('ARTIFACT_DIR', '/tmp'),'after-phase4.png'))
    assert await pg.evaluate("!!vhs5Face('p5arsalan',VHS5_DEAD[1].crop,'#d8c39c')")
   assert errors==[],errors
-  print(json.dumps({'browser':state,'pageerrors':errors},ensure_ascii=False))
+  print(json.dumps({'browser':state,'audio':audio,'pageerrors':errors},ensure_ascii=False))
   await br.close()
 asyncio.run(main())
