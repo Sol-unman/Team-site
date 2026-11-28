@@ -91,3 +91,33 @@
 
 ## Музыка боя части V
 - `part5_song.mp3` — «Queen Battle (Original)», Toby Fox, Deltarune. MP3 предоставлен Санжи, добавлен без замедления и других изменений (96,07 с). Права принадлежат правообладателям; файл не помечается свободной лицензией.
+
+## Кассеты I–IV: жуткие фото и фоновая музыка
+
+Фоновая музыка частей I–IV (фрагменты 2,5 мин, громкость выровнена, моно 80 кбит/с; играет тихо под атмосферой и смолкает в паузах, погонях и битвах):
+
+| Файл | Часть | Трек | Автор | Лицензия |
+|---|---|---|---|---|
+| `vhs_score1.mp3` | I | [«Ossuary 6 - Air»](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ossuary%206%20-%20Air.mp3) | Kevin MacLeod — [incompetech.com](https://incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `vhs_score2.mp3` | II | [«Unseen Horrors»](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unseen%20Horrors.mp3) | Kevin MacLeod — [incompetech.com](https://incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `vhs_score3.mp3` | III | [«Gathering Darkness»](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gathering%20Darkness.mp3) | Kevin MacLeod — [incompetech.com](https://incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `vhs_score4.mp3` | IV | [«Static Motion»](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Static%20Motion.mp3) | Kevin MacLeod — [incompetech.com](https://incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+«Ossuary 6 - Air», «Unseen Horrors», «Gathering Darkness», «Static Motion» — Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+
+Жуткие фото — Wikimedia Commons. Все обесцвечены, затемнены, тонированы и с виньеткой; в игре появляются как полупрозрачная двойная экспозиция, кадр-вспышка при испуге и тусклый фон в чёрных титрах. Живых людей на снимках нет (на «платформе» — скульптуры).
+
+| Файл | Часть | Оригинал | Автор | Лицензия |
+|---|---|---|---|---|
+| `vhs_haunt_class1.jpg` | I | [Abandoned High School 3 6 (5772214795).jpg](https://commons.wikimedia.org/wiki/File:Abandoned_High_School_3_6_(5772214795).jpg) | Tiffany Bailey from New Orleans, USA | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `vhs_haunt_board.jpg` | I | [Old Classroom Interior (47024892221).jpg](https://commons.wikimedia.org/wiki/File:Old_Classroom_Interior_(47024892221).jpg) | Dejan Krsmanovic | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `vhs_haunt_corridor.jpg` | I, III (и фон эпилога I) | [Whitchurch Hospital Corridor Abandoned West5 Ward.jpg](https://commons.wikimedia.org/wiki/File:Whitchurch_Hospital_Corridor_Abandoned_West5_Ward.jpg) | Vaughan (участник Wikimedia Commons, передал в общественное достояние) | Общественное достояние |
+| `vhs_haunt_mannequin.jpg` | I, IV | [Abandoned Doll.jpg](https://commons.wikimedia.org/wiki/File:Abandoned_Doll.jpg) | Dargeman | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `vhs_haunt_silent.jpg` | II | [Silent corridors - 47020722212.jpg](https://commons.wikimedia.org/wiki/File:Silent_corridors_-_47020722212.jpg) | Capt' Gorgeous | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `vhs_haunt_stairs_down.jpg` | II, IV | [Staircase to the basement in the old abandoned building.jpg](https://commons.wikimedia.org/wiki/File:Staircase_to_the_basement_in_the_old_abandoned_building.jpg) | Shixart1985 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `vhs_haunt_stairs_up.jpg` | II | [Abandoned Art School 17 Upstairs.jpg](https://commons.wikimedia.org/wiki/File:Abandoned_Art_School_17_Upstairs.jpg) | Tiffany Bailey | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `vhs_haunt_platform.jpg` | III | [Ghosts at the Abandoned Train Platform (14228902547).jpg](https://commons.wikimedia.org/wiki/File:Ghosts_at_the_Abandoned_Train_Platform_(14228902547).jpg) | John Hoey from Framingham, MA, United States | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `vhs_haunt_doll.jpg` | III | [Doll (146427337).jpeg](https://commons.wikimedia.org/wiki/File:Doll_(146427337).jpeg) | San Dta | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `vhs_haunt_forest.jpg` | III | [Moody, foggy black forest - Flickr - Tannenschleicher.jpg](https://commons.wikimedia.org/wiki/File:Moody,_foggy_black_forest_-_Flickr_-_Tannenschleicher.jpg) | F R (Flickr: Tannenschleicher) | Общественное достояние |
+| `vhs_haunt_gallery.jpg` | IV (и фон титра IV) | [Préventorium pour enfants de Dolhain (DSCF6408).jpg](https://commons.wikimedia.org/wiki/File:Pr%C3%A9ventorium_pour_enfants_de_Dolhain_(DSCF6408).jpg) | Trougnouf (Benoit Brummer) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `vhs_haunt_doors.jpg` | II, IV | [Corridors of Power - 47072813421.jpg](https://commons.wikimedia.org/wiki/File:Corridors_of_Power_-_47072813421.jpg) | Capt' Gorgeous | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
