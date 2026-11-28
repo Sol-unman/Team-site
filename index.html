@@ -8757,6 +8757,141 @@
                 animation: none;
             }
         }
+        /* ===== Часть V: битва «Все против двоих» ===== */
+        .vhs[data-scene="p5_battle"] {
+            touch-action: none;
+            cursor: none;
+        }
+        .vhs5-hud {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            pointer-events: none;
+            color: #fff;
+        }
+        .vhs5-hud__top {
+            position: absolute;
+            top: max(58px, 9vh);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(78%, 440px);
+            text-align: center;
+        }
+        .vhs5-hud__phase {
+            margin: 0 0 4px;
+            color: #ff8a80;
+            font: 800 clamp(11px, 2.2vmin, 17px) / 1.25 var(--font-sans);
+            letter-spacing: 0.06em;
+            text-shadow:
+                0 0 6px #000,
+                1px 1px 0 #000;
+        }
+        .vhs5-hud__left {
+            color: #ffd7d2;
+            font-weight: 600;
+            letter-spacing: 0;
+            font-variant-numeric: tabular-nums;
+        }
+        .vhs5-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 3px 0;
+        }
+        .vhs5-bar__name {
+            flex: none;
+            min-width: 6.5em;
+            text-align: right;
+            color: #ffb3ab;
+            font: 700 clamp(10px, 1.8vmin, 13px) / 1 "Courier New", var(--font-mono);
+            text-shadow: 0 0 4px #000;
+        }
+        .vhs5-bar__meter {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 90, 80, 0.5);
+        }
+        .vhs5-bar__meter i {
+            display: block;
+            height: 100%;
+            background: #d8262a;
+            box-shadow: 0 0 8px #ff2a2a;
+            transform-origin: left;
+        }
+        .vhs5-bar.is-free .vhs5-bar__name {
+            color: #f5d68a;
+        }
+        .vhs5-bar.is-free .vhs5-bar__meter {
+            border-color: #f5c86a88;
+        }
+        .vhs5-bar.is-free .vhs5-bar__meter i {
+            background: #f5c86a;
+            box-shadow: 0 0 8px #f5c86a;
+        }
+        .vhs5-hud__life {
+            position: absolute;
+            left: max(14px, env(safe-area-inset-left));
+            bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+            margin: 0;
+            font: 800 clamp(11px, 2vmin, 15px) / 1.2 var(--font-sans);
+            letter-spacing: 0.05em;
+            text-shadow:
+                0 0 5px #000,
+                1px 1px 0 #000;
+        }
+        #vhs5-hearts {
+            margin-left: 6px;
+            color: #ff4d4d;
+            font-size: 1.45em;
+            letter-spacing: 2px;
+        }
+        .vhs5-hud__song {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .vhs5-hud__song span {
+            display: block;
+            height: 100%;
+            background: #c4151c;
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+        .vhs .vhs5-dash {
+            position: absolute;
+            right: max(16px, env(safe-area-inset-right));
+            bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px));
+            width: 86px;
+            height: 86px;
+            padding: 0;
+            pointer-events: auto;
+            cursor: pointer;
+            color: #061233;
+            background: #5d7fb8;
+            border: 2px solid #e6efff;
+            border-radius: 50%;
+            opacity: 0.5;
+            font: 800 13px / 1 var(--font-sans);
+            touch-action: manipulation;
+        }
+        .vhs .vhs5-dash.is-ready {
+            opacity: 1;
+            background: #8fbaff;
+            box-shadow:
+                0 0 0 4px #8fbaff55,
+                0 0 26px #5d93ffcc;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .vhs .vhs5-dash {
+                width: 64px;
+                height: 64px;
+                font-size: 11px;
+            }
+        }
 </style>
 </head>
 <body>
@@ -8813,6 +8948,8 @@
     <audio id="snd-vhs-battle" preload="none"><source src="core_battle_theme.mp3" type="audio/mpeg"></audio>
     <audio id="snd-vhs-angel" preload="none"><source src="angel_song.mp3" type="audio/mpeg"></audio>
     <audio id="snd-vhs-gun" preload="none"><source src="vhs_gun.mp3" type="audio/mpeg"><source src="awp_shot.mp3" type="audio/mpeg"></audio>
+    <!-- ПЕСНЯ ДЛЯ БИТВЫ В ЧАСТИ V: положи свой трек рядом с index.html под именем part5_song.mp3 (или впиши сюда своё имя файла). Битва длится столько же, сколько песня. -->
+    <audio id="snd-vhs-p5song" src="part5_song.mp3" preload="none"></audio>
 
     <!-- Музыка для битвы с Ядром и трёх мини-игр (подставь свои файлы сюда) -->
     <audio id="core-battle-music" src="core_battle_theme.mp3" loop preload="none"></audio>
@@ -9435,6 +9572,7 @@
                     <button type="button" class="dev-btn dev-btn--wide" onclick="triggerVHSEnding('part3')">📼 VHS: часть III · Возвращение</button>
                     <button type="button" class="dev-btn dev-btn--wide" onclick="triggerVHSEnding('part4')">📼 VHS: часть IV · Сверхзвук</button>
                     <button type="button" class="dev-btn dev-btn--wide" onclick="triggerVHSEnding('part5')">📼 VHS: часть V · Зритель</button>
+                    <button type="button" class="dev-btn dev-btn--wide" onclick="triggerVHSEnding('p5_rise')">⚔️ VHS: часть V · Битва (сразу)</button>
                     <button type="button" class="dev-btn dev-btn--wide" onclick="schoolMapOpen()">🗺 Карта школы (кассеты)</button>
                     <button type="button" class="dev-btn" onclick="triggerVHSEnding('flash')">📸 VHS: вспышки</button>
                     <button type="button" class="dev-btn" onclick="triggerVHSEnding('rewind')">⏪ VHS: перемотка</button>
@@ -9530,6 +9668,15 @@
                 <div class="vhs4-qte__meter" aria-hidden="true"><span id="vhs4-meter"></span></div>
             </div>
             <div id="vhs4-field" class="vhs4-qte__field"></div>
+        </div>
+        <div id="vhs5-hud" class="vhs5-hud" hidden>
+            <div class="vhs5-hud__top">
+                <p class="vhs5-hud__phase"><span id="vhs5-phase"></span> · <span class="vhs5-hud__left">до конца песни <span id="vhs5-time">2:30</span></span></p>
+                <div id="vhs5-bars" class="vhs5-hud__bars"></div>
+            </div>
+            <p class="vhs5-hud__life">ТИМУР + ВАНЯ <span id="vhs5-hearts" aria-label="Жизни"></span></p>
+            <div class="vhs5-hud__song" aria-hidden="true"><span id="vhs5-song"></span></div>
+            <button type="button" id="vhs5-dash" class="vhs5-dash" onpointerdown="event.preventDefault(); vhs5Dash()" onclick="if (!event.detail) vhs5Dash()" aria-label="Рывок Тимура">РЫВОК</button>
         </div>
         <div id="vhs-credits" class="vhs-credits" hidden>
             <div id="vhs-roll" class="vhs-roll"></div>
@@ -14065,6 +14212,7 @@
             'battle',
             'angel',
             'gun',
+            'p5song',
         ];
         // «Подложки» — длинные звуки, громкость которых сцены задают целиком (vhsBeds)
         const VHS_BEDS = ['ambience', 'drone', 'breath', 'heart', 'static', 'musicbox', 'credits', 'tension', 'zap', 'battle'];
@@ -17374,6 +17522,11 @@
             window.addEventListener('resize', vhsSize);
             document.addEventListener('visibilitychange', vhsOnVisibility);
             $('vhs-ending-overlay').addEventListener('pointerdown', vhsOnPointer);
+            // Битва пятой кассеты: движение мышью/пальцем и отпускание клавиш
+            document.addEventListener('keyup', vhs5KeyUp, true);
+            ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((type) =>
+                $('vhs-ending-overlay').addEventListener(type, vhs5Pointer),
+            );
         }
         function vhsOnKey(e) {
             if (!vhs || uiDialogActive || isDevPanelOpen()) return;
@@ -17383,6 +17536,7 @@
             const onButton = e.target instanceof Element && !!e.target.closest('button');
             if (vhs3Hotkey(e, onButton)) return;
             if (vhs4Hotkey(e, onButton)) return;
+            if (vhs5Key(e)) return;
             if (e.key === 'Escape') {
                 e.preventDefault();
                 if (!e.repeat) vhsOnEsc();
@@ -17527,6 +17681,7 @@
                 'vhs-choice',
                 'vhs3-choice',
                 'vhs4-qte',
+                'vhs5-hud',
                 'vhs-credits',
                 'vhs-end',
                 'vhs-skip-btn',
@@ -20178,7 +20333,8 @@
         }
         // Общая кнопка «Переиграть» на экране конца: третья или четвёртая часть
         function vhsRetry() {
-            if (vhs && vhs.part === 4) vhs4Retry();
+            if (vhs && vhs.part === 5) vhs5Retry();
+            else if (vhs && vhs.part === 4) vhs4Retry();
             else vhs3Retry();
         }
         function vhs4EndScreen(d) {
@@ -20222,8 +20378,8 @@
         Object.entries({ fog5: 'vhs_fog5.png', vanya: 'vanya.jpg', artem: 'artem.jpg', sanji: 'sanji.jpg' }).forEach(([key, file]) => {
             if (!VHS_IMAGES[key]) VHS_IMAGES[key] = file;
         });
-        const VHS5_IDS = ['p5_tape', 'p5_hall', 'p5_room', 'p5_ask', 'p5_you', 'p5_scare', 'p5_fight', 'p5_radio', 'p5_tear', 'p5_artem', 'p5_sixth', 'p5_rec', 'p5_rew'];
-        const VHS5_TRAP = VHS5_IDS.concat(['p2_lost', 'p3_outro']); // кассета не выходит вообще — с первой сцены и до конца финала
+        const VHS5_IDS = ['p5_tape', 'p5_hall', 'p5_room', 'p5_ask', 'p5_you', 'p5_scare', 'p5_artem', 'p5_rise', 'p5_battle', 'p5_lose', 'p5_win', 'p5_sixth'];
+        const VHS5_TRAP = VHS5_IDS; // кассета не выходит вообще — с первой сцены и до конца финала
         VHS5_IDS.forEach((id) => {
             if (!VHS_TAPE.includes(id)) VHS_TAPE.push(id);
         });
@@ -20263,10 +20419,6 @@
             vhsSynStart('growl', 0.3, '', 2.2);
             vhsSay(line, 2.6, 'ФОГ');
             vhsSpeak(line, 0.2, 0.74);
-            if (vhs.scene === 'p5_rec' && n >= 3 && !vhs.p5Leaving) {
-                vhs.p5Leaving = true;
-                vhsLater(2.6, () => vhsGo('p5_rew'));
-            }
             return true;
         }
         // Фог: обычное лицо или искажённое (fog5), с красными глазами поверх
@@ -20449,7 +20601,7 @@
                 cy = H * (o.cy || 0.57) + hy * H;
             const n = o.count == null ? 6 : o.count;
             VHS5_PHOTOS.forEach((p, i) => {
-                const a = p.you ? (o.youA == null ? (i < n ? 1 : 0) : o.youA) : i < n ? 1 : 0;
+                const a = o.alpha ? o.alpha(i, p) : p.you ? (o.youA == null ? (i < n ? 1 : 0) : o.youA) : i < n ? 1 : 0;
                 if (a <= 0.01) return;
                 const col = i % 3,
                     row = (i / 3) | 0;
@@ -20582,22 +20734,24 @@
             vhs4Hall(t);
             vhsTint(tint);
         }
-        // Финал пятой кассеты зависит от ответа на «Ты здесь?»: молчание — финал 12.08, «ДА» — финал 13.08
-        const VHS5_FINALS = {
-            12: { scene: 'p2_lost', date: '12.08', clock: 22 * 3600 + 19 * 60 + 40, sub: 'Поиски закончились. Но на стене 108-го теперь два фото.' },
-            13: { scene: 'p3_outro', date: '13.08', sub: 'Фог отступил. Но это ещё не конец.' },
-        };
-        const vhs5Final = () => VHS5_FINALS[vhs.p5Final || (vhs.p5Answer === 'yes' ? 13 : 12)];
+        // Экран конца пятой кассеты: победа (все освобождены или выстояли до конца песни) или проигрыш
         function vhs5End(d) {
             const retry = $('vhs-retry-btn');
-            if (retry) retry.hidden = true;
-            const fin = VHS5_FINALS[vhs.p5Final];
-            d.endTitle.textContent = vhs.early ? 'ЗАПИСЬ ПРЕРВАНА' : fin ? 'ЗАПИСЬ ОКОНЧЕНА' : 'КАССЕТА НЕ ВЫХОДИТ';
+            const label = $('vhs-retry-label');
+            const f = vhs.p5;
+            const lost = !!vhs.p5Lost && !vhs.early;
+            const won = !vhs.early && !!f && f.over === 'win';
+            if (retry) retry.hidden = !lost;
+            if (lost && label) label.textContent = `Переиграть битву с фазы ${VHS5_ROMAN[(vhs.p5Check && vhs.p5Check.phase) || 0]}`;
+            const n = vhs.p5Freed || 0;
+            d.endTitle.textContent = vhs.early ? 'ЗАПИСЬ ПРЕРВАНА' : won ? 'ЗАПИСЬ ОКОНЧЕНА' : 'КАССЕТА НЕ ВЫХОДИТ';
             d.endSub.textContent = vhs.early
                 ? 'Запись оборвалась раньше времени. Но кассета всё ещё внутри.'
-                : fin
-                  ? fin.sub
-                  : 'Она всё ещё в видеомагнитофоне. На стене 108-го шесть фото. Шестое — твоё.';
+                : won
+                  ? n >= 3
+                      ? 'Санжи, Арсалан и Артём свободны. Тимур и Ваня вышли из 108-го.'
+                      : `Тимур и Ваня продержались до конца. Освобождено: ${n} из 3 — остальных Фог оставил себе.`
+                  : 'Тимур и Ваня не выстояли. На стене 108-го шесть фото. Шестое — твоё.';
         }
 
         Object.defineProperty(VHS_SCENES, 'p5_end', { get: () => VHS_SCENES.p4_end, enumerable: false, configurable: true });
@@ -20611,9 +20765,8 @@
                     vhs4Hide();
                     vhs.p5Eject = 0;
                     vhs.p5Answer = '';
-                    vhs.p5Leaving = false;
                     vhs.p5Now = false;
-                    vhs.p5Final = 0;
+                    vhs.p5Lost = false;
                     vhsBeds({ static: 0.1, drone: 0.22 }, 500);
                 },
                 cues: [
@@ -20750,7 +20903,7 @@
             // 6. Скример: искажённый Фог на весь экран, кадры мигают
             p5_scare: {
                 dur: 2.6,
-                next: 'p5_fight',
+                next: 'p5_artem',
                 osd: 'cam',
                 enter() {
                     vhsSynStart('scream', vhs.calm ? 0.45 : 0.9, '', 1.4);
@@ -20777,130 +20930,10 @@
                     fx.snow = 0.12 + vhsSeg(t, 2.1, 2.6) * 0.5;
                 },
             },
-            // 7. Драка: Тимур и Ваня отбиваются. Мини-игру не выиграть
-            p5_fight: {
-                dur: 60,
-                next: 'p5_radio',
-                osd: 'cam',
-                enter() {
-                    vhsBeds({ battle: 0.5, heart: 0.25, drone: 0.1 }, 200);
-                    vhsBurst('glitch', 0.3, 0.8);
-                    vhsSynStart('growl', 0.5, '', 2.5);
-                    vhs.p5Hit = -9;
-                },
-                cues: [
-                    [0.3, () => vhsSay('Ваня, слева!', 1.6, 'ТИМУР')],
-                    [1.4, () => vhsSay('Держу его! Бей!', 1.6, 'ВАНЯ')],
-                    [
-                        2.4,
-                        () =>
-                            vhs4Start('mash', 3.4, 30, {
-                                mash: true,
-                                cls: 'is-mash',
-                                pts: [[0.5, 0.74]],
-                                text: 'ЖМИ!',
-                                label: (c) => `Держите Фога! ${c.hits}/${c.n}`,
-                                onHit: (c) => {
-                                    vhsPlay('punch', 0.3 + 0.01 * c.hits);
-                                    vhsBurst('shake', 0.12, 0.3);
-                                    vhs.p5Hit = vhs.t;
-                                },
-                                onDone: () => vhsGo('p5_radio'),
-                                onFail: () => vhsGo('p5_radio'),
-                            }),
-                    ],
-                ],
-                tick: () => vhs4Tick(),
-                leave: () => vhs4Hide(),
-                draw(t) {
-                    const { W, H } = vhs;
-                    const S = vhs4S();
-                    vhs5Hall(t, 'rgb(170,110,105)');
-                    vhs5Fog(W / 2 + Math.sin(t * 2.3) * W * 0.08, H * 0.5 + Math.sin(t * 3.1) * H * 0.02, vhs4Fh(0.95), 1, Math.floor(t * 6) % 7 === 0 ? 1 : 0);
-                    // Тимур на сверхзвуке: полосы; удары когтями между ними
-                    if (Math.floor(t * 1.6) % 2 === 0) vhs4Streaks(0.55, t, Math.floor(t * 0.8) % 2 ? 1 : -1);
-                    const hit = vhs.t - (vhs.p5Hit || -9);
-                    const claws = Math.max(vhsSeg(t % 1.7, 0.2, 0.3) * (1 - vhsSeg(t % 1.7, 0.3, 0.6)), hit < 0.3 ? 1 - hit / 0.3 : 0);
-                    if (claws > 0) vhs4Claws(W * (0.4 + (Math.floor(t / 1.7) % 3) * 0.1), H * 0.48, S * 0.45, claws);
-                },
-                fx(t, fx) {
-                    fx.snow = 0.06;
-                },
-            },
-            // 8. Рация: отвечает голос Арсалана
-            p5_radio: {
-                dur: 5.8,
-                next: 'p5_tear',
-                osd: 'cam',
-                enter() {
-                    vhsBeds({ battle: 0.2, static: 0.3, heart: 0.5 }, 300);
-                    vhsSay('Арсалан! Помоги!', 1.8, 'ТИМУР');
-                },
-                cues: [
-                    [
-                        1.9,
-                        () => {
-                            const line = 'Я же говорил… только один раз.';
-                            vhsBurst('static', 0.4, 0.8);
-                            playTone(1400, 0.06, 'square', 0.035);
-                            playTone(900, 0.05, 'square', 0.03, 0.07);
-                            vhsSay(line, 3.2, 'РАЦИЯ · АРСАЛАН');
-                            vhsSpeak(line, 0.9, 0.85);
-                        },
-                    ],
-                ],
-                draw(t) {
-                    const { W, H } = vhs;
-                    vhs5Hall(t, 'rgb(160,100,98)');
-                    vhs5Fog(W / 2 + Math.sin(t * 1.2) * W * 0.03, H * 0.5, vhs4Fh(vhsLerp(0.95, 1.3, vhsEase(vhsSeg(t, 0, 5.8)))), 1, 0);
-                },
-                fx(t, fx) {
-                    fx.snow = 0.08 + vhsSeg(t, 1.9, 2.2) * (1 - vhsSeg(t, 2.2, 2.8)) * 0.35;
-                },
-            },
-            // 9. Фог рвёт их: кадр рвётся на полосы, камера падает
-            p5_tear: {
-                dur: 6,
-                next: 'p5_artem',
-                osd: 'cam',
-                enter() {
-                    vhsSynStart('scream', vhs.calm ? 0.35 : 0.7, '', 1.2);
-                    vhsPlay('hit', 1, { scare: true });
-                    vhsBurst('white', 0.12, vhs.calm ? 0.4 : 1);
-                    vhsBeds({ battle: 0, static: 0.4, drone: 0.3, heart: 0 }, 200);
-                },
-                cues: [
-                    [
-                        0.8,
-                        () => {
-                            vhsPlay('hit', 0.8, { scare: true });
-                            vhsBurst('shake', 0.4, 0.8);
-                        },
-                    ],
-                    [1.5, () => vhsBurst('glitch', 0.5, 1)],
-                    [2.3, () => vhsPlay('slam', 0.7)],
-                    [3.4, () => vhsBurst('static', 0.8, 1)],
-                    [4.8, () => vhsBeds({ static: 0.15, drone: 0.2 }, 600)],
-                ],
-                draw(t) {
-                    const { W, H } = vhs;
-                    const S = vhs4S();
-                    if (t > 4.5) return vhsFill('#000');
-                    vhs5Hall(t, 'rgb(175,88,86)');
-                    vhs5Fog(W / 2, H * 0.5, vhs4Fh(1.35), 1, Math.floor(t * 9) % 4 === 0 ? 1 : 0);
-                    const slash = Math.max(0, 1 - Math.abs((t % 0.7) - 0.2) / 0.15);
-                    if (t < 3.2 && slash > 0) vhs4Claws(W * 0.5, H * 0.5, S * 0.6, slash);
-                    vhs5Tear(vhsSeg(t, 0.4, 3.0), t);
-                    vhs5Fall(vhsEase(vhsSeg(t, 3.1, 4.4)));
-                },
-                fx(t, fx) {
-                    fx.snow = 0.1 + vhsSeg(t, 3.2, 4.6) * 0.5;
-                },
-            },
-            // 10. Артём один: газ, Фог впитывает его, шип в камеру
+            // 7. Артём один против Фога: газ, Фог впитывает его, шип. Артём — третий, кого забрал Фог
             p5_artem: {
                 dur: 10.6,
-                next: 'p5_sixth',
+                next: 'p5_rise',
                 osd: 'cam',
                 enter() {
                     vhsBeds({ static: 0.12, drone: 0.25, heart: 0.3 }, 300);
@@ -20933,6 +20966,7 @@
                     ],
                     [7.7, () => vhsPlay('slam', 0.5)],
                     [8.2, () => vhsBeds({ static: 0.08, drone: 0.18, heart: 0 }, 900)],
+                    [8.4, () => vhsSay('АРТЁМ!', 1.8, 'ВАНЯ')],
                 ],
                 draw(t) {
                     const { W, H } = vhs;
@@ -20948,10 +20982,176 @@
                     fx.snow = 0.06 + vhsSeg(t, 7.2, 7.5) * (1 - vhsSeg(t, 7.5, 8.4)) * 0.5;
                 },
             },
-            // 11. Последний кадр: шесть фото и «ТЫ ШЕСТОЙ», время — настоящее
+            // 8. Стена 108-го: три фото оживают — все, кого забрал Фог, встают против Тимура и Вани
+            p5_rise: {
+                dur: 11.5,
+                next: 'p5_battle',
+                osd: 'cam',
+                enter() {
+                    vhs5Now();
+                    vhsBeds({ drone: 0.34, heart: 0.4, static: 0.06 }, 600);
+                    vhsBurst('glitch', 0.4, 0.8);
+                    vhsPlay('slam', 0.5);
+                },
+                cues: [
+                    [0.9, () => vhsSay('Три фото. Санжи, Арсалан… и Артём.', 2.8, 'ТИМУР')],
+                    [3.9, () => vhsPlay('whisper', 0.6)],
+                    [
+                        5.2,
+                        () => {
+                            vhsBurst('glitch', 0.6, 1);
+                            vhsBurst('shake', 0.6, 0.7);
+                            vhsPlay('hit', 0.7, { scare: true });
+                            vhsSynStart('growl', 0.5, '', 2.6);
+                        },
+                    ],
+                    [5.6, () => vhsCard('ВСЕ, КОГО ЗАБРАЛ ФОГ', 2.6, 'big', false)],
+                    [
+                        6.4,
+                        () => {
+                            const line = 'Они теперь мои. Все.';
+                            vhsSay(line, 2.6, 'ФОГ');
+                            vhsSpeak(line, 0.2, 0.74);
+                        },
+                    ],
+                    [9.1, () => vhsSay('Ваня, спина к спине! Держимся до конца!', 2.4, 'ТИМУР')],
+                ],
+                draw(t) {
+                    if (t < 5.2) {
+                        vhs5Wall(t, {
+                            dead: true,
+                            z: 1.2,
+                            push: 0.01,
+                            alpha: (i) => (i === 0 || i === 1 || i === 4 ? 1 : 0),
+                            title: vhsSeg(t, 3.9, 5.0),
+                            text: 'ВСЕ ПРОТИВ ДВОИХ',
+                        });
+                        return;
+                    }
+                    // Фото срываются со стены: лица выходят в кадр
+                    vhs5Arena(t);
+                    const k = vhsEase(vhsSeg(t, 5.2, 8.4));
+                    const { AW, AH } = vhs5Dims();
+                    VHS5_DEAD.forEach((d, i) => {
+                        const a = (i / 3) * VHS_TAU - Math.PI / 2 + t * 0.4;
+                        const x = AW / 2 + Math.cos(a) * AW * 0.3 * k;
+                        const y = AH * 0.34 + Math.sin(a) * AH * 0.14 * k;
+                        vhs5DrawGhost({ d, i, x, y, a: k, hurt: 0, freed: false, rage: 0 }, t);
+                    });
+                },
+                fx(t, fx) {
+                    fx.snow = 0.05 + vhsSeg(t, 5.0, 5.3) * (1 - vhsSeg(t, 5.3, 6.2)) * 0.5;
+                },
+            },
+            // 9. Битва. Длится, пока играет песня (part5_song.mp3), без песни — 150 секунд
+            p5_battle: {
+                dur: 0,
+                osd: 'cam',
+                enter() {
+                    vhs5Start();
+                },
+                leave() {
+                    vhs5HudHide();
+                },
+                cues: [],
+                tick: (t, dt) => vhs5Tick(dt),
+                draw(t) {
+                    vhs5DrawBattle(t);
+                },
+                fx(t, fx) {
+                    const f = vhs.p5;
+                    fx.snow = 0.03;
+                    fx.chroma = 1.4 + (f && f.phase === 3 ? 0.8 : 0);
+                },
+            },
+            // 10. Проигрыш: кадр рвётся, камера падает
+            p5_lose: {
+                dur: 5,
+                next: 'p5_sixth',
+                osd: 'cam',
+                enter() {
+                    vhsStop('p5song', 600);
+                    vhsSynStart('scream', vhs.calm ? 0.35 : 0.7, '', 1.2);
+                    vhsPlay('hit', 1, { scare: true });
+                    vhsBurst('white', 0.12, vhs.calm ? 0.4 : 1);
+                    vhsBeds({ static: 0.4, drone: 0.3 }, 200);
+                    vhsSay('Ваня!..', 1.4, 'ТИМУР');
+                },
+                cues: [
+                    [1.5, () => vhsBurst('glitch', 0.5, 1)],
+                    [2.3, () => vhsPlay('slam', 0.7)],
+                    [3.4, () => vhsBurst('static', 0.8, 1)],
+                ],
+                draw(t) {
+                    if (t > 4.5) return vhsFill('#000');
+                    vhs5DrawBattle(t, true);
+                    vhs5Tear(vhsSeg(t, 0.2, 2.8), t);
+                    vhs5Fall(vhsEase(vhsSeg(t, 2.9, 4.3)));
+                },
+                fx(t, fx) {
+                    fx.snow = 0.1 + vhsSeg(t, 3.2, 4.6) * 0.5;
+                },
+            },
+            // 11. Победа: песня кончилась. Освобождённые уходят со стены, остаётся шестое фото
+            p5_win: {
+                dur: 15,
+                next: 'p5_end',
+                osd: 'cam',
+                enter() {
+                    vhsBeds({ drone: 0.16 }, 1500);
+                    vhsBurst('white', 0.6, vhs.calm ? 0.3 : 0.8);
+                    vhsStop('p5song', 9000);
+                },
+                cues: [
+                    [
+                        1.2,
+                        () => {
+                            const n = vhs.p5Freed || 0;
+                            vhsCard(
+                                n >= 3
+                                    ? 'Санжи, Арсалан и Артём свободны.\nТимур и Ваня вышли из 108-го.'
+                                    : 'Тимур и Ваня выстояли.\nНо Фог оставил ' + (n ? 'остальных' : 'их всех') + ' себе.',
+                                5,
+                            );
+                        },
+                    ],
+                    [8.6, () => vhsPlay('whisper', 0.5)],
+                    [
+                        10.2,
+                        () => {
+                            const line = vhs.p5Answer === 'yes' ? 'А тебя я всё ещё вижу.' : 'Я знаю, что ты ещё здесь.';
+                            vhsSay(line, 3, 'ФОГ');
+                            vhsSpeak(line, 0.2, 0.74);
+                            vhsSynStart('growl', 0.3, '', 2.2);
+                        },
+                    ],
+                ],
+                draw(t) {
+                    const freed = vhs.p5FreedIds || [];
+                    const map = { 0: 'sanji', 1: 'arsalan', 4: 'artem' };
+                    vhs5Wall(t, {
+                        z: 1.2,
+                        push: 0.008,
+                        alpha: (i, p) => {
+                            if (p.you) return vhsEase(vhsSeg(t, 8.4, 10.4));
+                            const id = map[i];
+                            if (!id) return 0;
+                            return freed.includes(id) ? 1 - vhsEase(vhsSeg(t, 3 + i * 0.5, 5.5 + i * 0.5)) : 1;
+                        },
+                        title: vhsSeg(t, 9.6, 11),
+                        text: 'ТЫ ЗДЕСЬ?',
+                    });
+                    const w = 1 - vhsSeg(t, 0, 1.6);
+                    if (w > 0) vhsTint(`rgba(255,250,235,${(w * (vhs.calm ? 0.3 : 0.85)).toFixed(3)})`, 'source-over');
+                },
+                fx(t, fx) {
+                    fx.snow = 0.04;
+                },
+            },
+            // 12. Проигрыш, последний кадр: шесть фото и «ТЫ ШЕСТОЙ», время — настоящее
             p5_sixth: {
                 dur: 10,
-                next: 'p5_rec',
+                next: 'p5_end',
                 osd: 'cam',
                 enter() {
                     vhs5Now();
@@ -20969,57 +21169,1129 @@
                     fx.snow = 0.05;
                 },
             },
-            // 12. Запись идёт дальше. «Извлечь» не работает; после третьей попытки или в конце — экран конца
-            p5_rec: {
-                dur: 16,
-                next: 'p5_rew',
-                osd: 'cam',
-                enter() {
-                    vhsBeds({ drone: 0.22, static: 0.06 }, 800);
-                },
-                cues: [
-                    [6, () => vhsPlay('whisper', 0.35)],
-                    [15.3, () => vhsBurst('static', 0.6, 1)],
-                ],
-                draw(t) {
-                    vhs5Wall(t + 10, { dead: true, z: 1.22, push: 0.003, title: 1, shake: 0.6 });
-                },
-                fx(t, fx) {
-                    fx.snow = 0.05 + vhsSeg(t, 15, 16) * 0.6;
-                },
-            },
-            // 13. Кассета сама перематывается: молчание — финал 12.08, «ДА» — финал 13.08
-            p5_rew: {
-                dur: 3.8,
-                next: () => vhs5Final().scene,
-                osd: 'vcr',
-                enter() {
-                    vhs.p5Final = vhs.p5Answer === 'yes' ? 13 : 12;
-                    const fin = vhs5Final();
-                    vhs.p5Now = false;
-                    vhs.dom.camDate.textContent = `${fin.date}.${vhs.year}`;
-                    if (fin.clock) {
-                        vhs.clockBase = fin.clock;
-                        vhs.clockAt = vhs.total;
-                    }
-                    vhsVcr('REW', 'rew');
-                    vhsBeds({ static: 0.14 }, 300);
-                    vhsPlay('rewind', 0.8);
-                },
-                leave() {
-                    vhsStop('rewind');
-                },
-                cues: [[0.7, () => vhsBig(vhs5Final().date, 2.4)]],
-                draw(t) {
-                    vhs5Wall(30 - t * 7, { dead: true, z: 1.22, title: 1, shake: 2.5 });
-                },
-                fx(t, fx) {
-                    fx.snow = 0.32 + vhsSeg(t, 3.0, 3.8) * 0.45;
-                    fx.track = 0.9;
-                    fx.head = 1;
-                },
-            },
         });
+
+        // ================== Часть V · Битва «Все против двоих» ==================
+        // Санжи, Арсалан и Артём — все, кого забрал Фог, — нападают на Тимура и Ваню.
+        // Тимур ведёт (мышь, стрелки/WASD или палец), Ваня сам стреляет из дробовика в ближайшего.
+        // Рывок Тимура (пробел или кнопка «РЫВОК») — сверхзвук: неуязвим, бьёт тех, сквозь кого пролетел.
+        // Фазы I–III: по одному. Фаза IV: все трое разом; кого добьёшь в IV — тот свободен и прикрывает вас.
+        // Победа — дожить до конца песни (или освободить всех троих). Проигрыш — 5 попаданий.
+        //
+        // ПЕСНЯ: положи свой трек рядом с index.html под именем part5_song.mp3
+        // (или поменяй имя в строке <audio id="snd-vhs-p5song"> в разметке). Битва длится столько же,
+        // сколько песня (от 90 до 240 секунд). Нет файла — битва идёт 150 секунд под гул и сердце.
+        const VHS5_LEN = { def: 150, min: 90, max: 240 };
+        const VHS5_HP = 5; // попаданий до проигрыша
+        const VHS5_PR = 0.013; // радиус «сердца» Тимура и Вани (только в него попадают пули)
+        const VHS5_GR = 0.085; // радиус лица мертвеца
+        const VHS5_ROMAN = ['I', 'II', 'III', 'IV'];
+        const VHS5_DEAD = [
+            {
+                id: 'sanji',
+                name: 'САНЖИ',
+                img: 'p5sanji',
+                crop: [0.5, 0.33, 0.95],
+                hp: 180,
+                color: '255,70,60',
+                cycle: ['ring', 'ring', 'spiral', 'photos'],
+                intro: ['Санжи?.. Ты же пропал первым…', 'ВАНЯ'],
+                taunt: 'Улыбнитесь. Я снимаю.',
+                free: 'Ваня… прости. Это был не я.',
+            },
+            {
+                id: 'arsalan',
+                name: 'АРСАЛАН',
+                img: 'p5arsalan',
+                crop: [0.5, 0.38, 0.66],
+                hp: 200,
+                color: '255,200,70',
+                cycle: ['radio', 'rain', 'radio', 'run'],
+                intro: ['Арсалан! Ты же нас прикрывал!', 'ТИМУР'],
+                taunt: 'Я прикрыл один раз. Больше — нет.',
+                free: 'Беги, Тимур. Теперь я с вами.',
+            },
+            {
+                id: 'artem',
+                name: 'АРТЁМ',
+                img: 'p5artem',
+                rageImg: 'p5artem2',
+                crop: [0.62, 0.38, 0.85],
+                rageCrop: [0.45, 0.5, 0.8],
+                hp: 200,
+                color: '130,230,90',
+                cycle: ['gas', 'flower', 'spikes', 'flower'],
+                intro: ['Артём… он же только что был с нами.', 'ВАНЯ'],
+                taunt: 'Газ? Я теперь и есть туман.',
+                free: 'Держите фонарь. Он вам нужнее.',
+            },
+        ];
+        Object.entries({
+            p5sanji: 'sanji_creepy.jpg',
+            p5arsalan: 'arsalan_god.jpg',
+            p5artem: 'artem_demon1.jpg',
+            p5artem2: 'artem_demon2.jpg',
+        }).forEach(([key, file]) => {
+            if (!VHS_IMAGES[key]) VHS_IMAGES[key] = file;
+        });
+        let vhs5Resume = null; // «Переиграть с фазы»: с какой фазы и с какой секунды песни
+        const vhs5Cache = {}; // лица и светящиеся точки — живут между показами
+        const vhs5Dims = () => {
+            const S = vhs4S();
+            return { S, AW: vhs.W / S, AH: vhs.H / S };
+        };
+
+        // ---------- Картинки боя ----------
+        // Лицо в круге: ч/б, окрашено (мертвец — красным, освобождённый — сепией, Тимур — синим, Ваня — золотым)
+        function vhs5Face(key, crop, tint) {
+            const id = key + '|' + tint;
+            if (vhs5Cache[id]) return vhs5Cache[id];
+            const img = vhsImgs && vhsImgs[key];
+            if (!vhsImgOk(img)) return null;
+            const N = 96;
+            const c = vhsCanvas(N, N);
+            const g = vhsCtx(c);
+            const iw = img.naturalWidth,
+                ih = img.naturalHeight;
+            const sw = iw * crop[2];
+            g.drawImage(img, iw * crop[0] - sw / 2, ih * crop[1] - sw / 2, sw, sw, 0, 0, N, N);
+            g.globalCompositeOperation = 'saturation';
+            g.fillStyle = '#808080';
+            g.fillRect(0, 0, N, N);
+            g.globalCompositeOperation = 'multiply';
+            g.fillStyle = tint;
+            g.fillRect(0, 0, N, N);
+            g.globalCompositeOperation = 'destination-in';
+            const gr = g.createRadialGradient(N / 2, N / 2, N * 0.3, N / 2, N / 2, N / 2);
+            gr.addColorStop(0, 'rgba(0,0,0,1)');
+            gr.addColorStop(0.75, 'rgba(0,0,0,0.85)');
+            gr.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = gr;
+            g.fillRect(0, 0, N, N);
+            return (vhs5Cache[id] = c);
+        }
+        // Светящаяся точка-пуля: белое ядро и цветной ореол
+        function vhs5Dot(color) {
+            const id = 'dot|' + color;
+            if (vhs5Cache[id]) return vhs5Cache[id];
+            const c = vhsCanvas(32, 32);
+            const g = vhsCtx(c);
+            const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+            gr.addColorStop(0, 'rgba(255,255,255,1)');
+            gr.addColorStop(0.28, 'rgba(255,255,255,0.95)');
+            gr.addColorStop(0.42, `rgba(${color},0.9)`);
+            gr.addColorStop(1, `rgba(${color},0)`);
+            g.fillStyle = gr;
+            g.fillRect(0, 0, 32, 32);
+            return (vhs5Cache[id] = c);
+        }
+
+        // ---------- Начало боя ----------
+        function vhs5Start() {
+            const res = vhs5Resume;
+            vhs5Resume = null;
+            if (!vhs.p5Now) vhs5Now();
+            vhsCardHide();
+            const { AW, AH } = vhs5Dims();
+            const f = {
+                t: res ? res.at : 0,
+                L: VHS5_LEN.def,
+                lenFixed: false,
+                song: false,
+                phase: -1,
+                stage: 'intro', // intro — фото выходит, fight — бой, out — уходит
+                st: 0,
+                hp: res ? Math.max(3, res.hp) : VHS5_HP,
+                inv: 0,
+                x: AW / 2,
+                y: AH * 0.8,
+                vx: 0,
+                vy: 0,
+                tx: null,
+                ty: null,
+                keys: new Set(),
+                slow: false,
+                dashCd: 0,
+                dashT: 0,
+                dx: 0,
+                dy: -1,
+                hitDash: new Set(),
+                shotCd: 0.6,
+                trail: [],
+                bullets: [],
+                pellets: [],
+                lines: [],
+                sparks: [],
+                hitFlash: 0,
+                ghosts: VHS5_DEAD.map((d, i) => ({
+                    d,
+                    i,
+                    x: AW / 2,
+                    y: -0.2,
+                    hp: d.hp,
+                    max: d.hp,
+                    left: res && res.left ? res.left[i] : 1,
+                    on: false,
+                    freed: false,
+                    a: 0,
+                    hurt: 0,
+                    cur: null,
+                    wait: 1.2,
+                    ci: 0,
+                    rage: 0,
+                    seed: i * 2.1,
+                })),
+                freedIds: [],
+                over: '',
+                startPhase: res ? res.phase : 0,
+            };
+            vhs.p5 = f;
+            vhs.p5Lost = false;
+            vhs.p5Freed = 0;
+            vhs.p5FreedIds = [];
+            // Песня: если файл есть — бой длится, пока она играет
+            const a = vhsSnd('p5song');
+            f.song = !!a && !vhsSndBroken(a);
+            if (f.song) {
+                vhsPlay('p5song', 0.9, { from: f.t });
+                vhsBeds({ drone: 0.06 }, 600);
+            } else vhsBeds({ drone: 0.24, heart: 0.34 }, 600);
+            vhs5FixLen();
+            vhs5HudShow();
+            vhs5Phase(f.startPhase);
+            vhsPrompt(
+                vhsTouch()
+                    ? 'Веди пальцем — Тимур бежит. Ваня стреляет сам. «РЫВОК» — сверхзвук'
+                    : 'Мышь или стрелки — Тимур бежит. Ваня стреляет сам. Пробел — рывок, Shift — точно',
+            );
+            vhsLater(5.5, () => vhsPrompt(''));
+        }
+        // Длина боя = длина песни, как только браузер её узнал
+        function vhs5FixLen() {
+            const f = vhs.p5;
+            if (!f || f.lenFixed) return;
+            const a = vhsSnd('p5song');
+            if (!f.song || !a || vhsSndBroken(a)) {
+                f.song = false;
+                f.lenFixed = true;
+                f.L = VHS5_LEN.def;
+                return;
+            }
+            if (a.readyState >= 1 && isFinite(a.duration) && a.duration > 5) {
+                f.L = vhsClamp(a.duration, VHS5_LEN.min, VHS5_LEN.max);
+                f.lenFixed = true;
+            }
+        }
+        // Граница фазы по песне: I–III — по 20% песни, IV — всё остальное
+        const vhs5Cap = (f, i) => (i < 3 ? f.L * 0.2 * (i + 1) : f.L);
+        function vhs5Phase(i) {
+            const f = vhs.p5;
+            f.phase = i;
+            f.stage = 'intro';
+            f.st = 0;
+            vhs5Clear(true);
+            vhs.p5Check = { phase: i, at: f.t, hp: f.hp, left: f.ghosts.map((g) => g.left) };
+            const list = i < 3 ? [f.ghosts[i]] : f.ghosts;
+            list.forEach((g, k) => {
+                g.on = true;
+                g.freed = false;
+                g.a = 0;
+                g.cur = null;
+                g.wait = 1 + k * 0.9;
+                g.ci = 0;
+                g.y = -0.2;
+                if (i === 3) {
+                    g.max = g.d.hp;
+                    g.hp = Math.max(1, Math.round(g.max * (0.4 + 0.6 * g.left)));
+                } else {
+                    g.max = g.d.hp;
+                    g.hp = g.d.hp;
+                }
+            });
+            f.ghosts.forEach((g, k) => {
+                if (i < 3 && k !== i) g.on = false;
+            });
+            const title = i < 3 ? `${VHS5_ROMAN[i]} · ${VHS5_DEAD[i].name}` : 'IV · ВСЕ ПРОТИВ ДВОИХ';
+            vhsBig(title, 2.4);
+            $('vhs5-phase').textContent = title;
+            vhsBurst('glitch', 0.4, 0.8);
+            vhsPlay('slam', 0.4);
+            if (i < 3) {
+                const [line, who] = VHS5_DEAD[i].intro;
+                vhsSay(line, 2.6, who);
+                vhsLater(2.8, () => vhs.p5 && vhs.p5.phase === i && vhsSay(VHS5_DEAD[i].taunt, 2.6, VHS5_DEAD[i].name));
+            } else {
+                const line = 'Все. Разом.';
+                vhsSay(line, 2.2, 'ФОГ');
+                vhsSpeak(line, 0.2, 0.74);
+                vhsSynStart('growl', 0.45, '', 2.4);
+                vhsLater(2.6, () => vhs.p5 && vhsSay('Добей их — и они вспомнят, кто они!', 2.6, 'ТИМУР'));
+            }
+            vhs5Bars(true);
+        }
+        // Пули гаснут искрами (смена фазы, попадание, вспышка Санжи)
+        function vhs5Clear(all, cx, cy, r) {
+            const f = vhs.p5;
+            f.bullets = f.bullets.filter((b) => {
+                if (!all && Math.hypot(b.x - cx, b.y - cy) > r) return true;
+                if (f.sparks.length < 160) f.sparks.push({ x: b.x, y: b.y, vx: 0, vy: -0.05, t: 0, life: 0.45, c: b.c });
+                return false;
+            });
+            if (all) f.lines = [];
+        }
+
+        // ---------- Управление ----------
+        const VHS5_KEYS = {
+            ArrowLeft: 'l',
+            KeyA: 'l',
+            ArrowRight: 'r',
+            KeyD: 'r',
+            ArrowUp: 'u',
+            KeyW: 'u',
+            ArrowDown: 'd',
+            KeyS: 'd',
+        };
+        function vhs5Key(e) {
+            if (!vhs || vhs.scene !== 'p5_battle' || !vhs.p5) return false;
+            const f = vhs.p5;
+            const dir = VHS5_KEYS[e.code];
+            if (dir) {
+                e.preventDefault();
+                f.keys.add(dir);
+                f.tx = null;
+                return true;
+            }
+            if (e.key === 'Shift') {
+                f.slow = true;
+                return true;
+            }
+            if (e.key === ' ' || e.code === 'KeyJ' || e.code === 'KeyK') {
+                e.preventDefault();
+                if (!e.repeat) vhs5Dash();
+                return true;
+            }
+            return false;
+        }
+        function vhs5KeyUp(e) {
+            if (!vhs || !vhs.p5) return;
+            const dir = VHS5_KEYS[e.code];
+            if (dir) vhs.p5.keys.delete(dir);
+            if (e.key === 'Shift') vhs.p5.slow = false;
+        }
+        // Мышь: Тимур бежит за курсором. Палец: Тимур повторяет движение пальца (палец не закрывает его)
+        function vhs5Pointer(e) {
+            if (!vhs || vhs.scene !== 'p5_battle' || !vhs.p5) return;
+            if (e.target instanceof Element && e.target.closest('button, a, .vhs__ctrl, .vhs-end')) return;
+            const f = vhs.p5;
+            const u = 1 / Math.max(1, Math.min(window.innerWidth, window.innerHeight));
+            if (e.pointerType === 'mouse') {
+                f.tx = e.clientX * u;
+                f.ty = e.clientY * u;
+                return;
+            }
+            if (e.type === 'pointerdown') {
+                f.touch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+                f.tx = null;
+            } else if (e.type === 'pointermove' && f.touch && f.touch.id === e.pointerId) {
+                const k = 1.3 * u;
+                const { AW, AH } = vhs5Dims();
+                f.x = vhsClamp(f.x + (e.clientX - f.touch.x) * k, 0.03, AW - 0.03);
+                f.y = vhsClamp(f.y + (e.clientY - f.touch.y) * k, 0.03, AH - 0.03);
+                const mx = e.clientX - f.touch.x,
+                    my = e.clientY - f.touch.y;
+                if (Math.hypot(mx, my) > 1.5) {
+                    const n = Math.hypot(mx, my);
+                    f.dx = mx / n;
+                    f.dy = my / n;
+                }
+                f.touch.x = e.clientX;
+                f.touch.y = e.clientY;
+            } else if ((e.type === 'pointerup' || e.type === 'pointercancel') && f.touch && f.touch.id === e.pointerId) f.touch = null;
+        }
+        // Рывок Тимура: 0,2 с сверхзвука, неуязвимость, удар по всем, сквозь кого пролетел
+        function vhs5Dash() {
+            const f = vhs && vhs.p5;
+            if (!f || f.over || f.dashCd > 0) return;
+            f.dashT = 0.2;
+            f.dashCd = 1.9;
+            f.hitDash.clear();
+            vhsPlay('atrain', 0.6);
+            vhsBurst('shake', 0.12, 0.25);
+        }
+
+        // ---------- Ход боя ----------
+        function vhs5Tick(dt) {
+            const f = vhs.p5;
+            if (!f || f.over) return;
+            dt = Math.min(dt, 0.05);
+            vhs5FixLen();
+            f.t += dt;
+            f.st += dt;
+            const { AW, AH } = vhs5Dims();
+            vhs5Move(f, dt, AW, AH);
+            // Фаза: вход, бой, уход
+            const live = f.ghosts.filter((g) => g.on && !g.freed);
+            if (f.stage === 'intro') {
+                live.forEach((g) => (g.a = vhsClamp(f.st / 2)));
+                if (f.st >= 2.2) {
+                    f.stage = 'fight';
+                    f.st = 0;
+                }
+            } else if (f.stage === 'fight') {
+                if (f.phase < 3) {
+                    const g = f.ghosts[f.phase];
+                    if (g.hp <= 0) vhs5Out(g, true);
+                    else if (f.t >= vhs5Cap(f, f.phase)) vhs5Out(g, false);
+                } else {
+                    if (live.length === 0) return vhs5Win();
+                    if (f.t >= f.L) return vhs5Win();
+                }
+            } else if (f.stage === 'out') {
+                f.ghosts.forEach((g) => {
+                    if (g.on && !g.freed) g.a = Math.max(0, g.a - dt * 1.2);
+                });
+                if (f.st >= 1.6) {
+                    f.ghosts.forEach((g) => (g.on = false));
+                    vhs5Phase(f.phase + 1);
+                }
+            }
+            // Мертвецы двигаются и атакуют
+            const k = f.phase < 3 ? vhsSeg(f.t, f.phase * f.L * 0.2, vhs5Cap(f, f.phase)) : vhsSeg(f.t, f.L * 0.6, f.L);
+            f.ghosts.forEach((g) => {
+                if (!g.on) return;
+                vhs5GhostMove(f, g, dt, AW, AH);
+                g.hurt = Math.max(0, g.hurt - dt);
+                if (g.freed) return;
+                g.rage = f.phase === 3 ? vhsSeg(f.t, f.L - 25, f.L - 5) : 0;
+                if (f.stage === 'fight') vhs5GhostAct(f, g, dt, k, AW, AH);
+            });
+            vhs5Bullets(f, dt, AW, AH);
+            vhs5Shoot(f, dt);
+            vhs5Pellets(f, dt);
+            f.sparks = f.sparks.filter((s) => {
+                s.t += dt;
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                return s.t < s.life;
+            });
+            f.hitFlash = Math.max(0, f.hitFlash - dt);
+            vhs5Hud();
+        }
+        function vhs5Move(f, dt, AW, AH) {
+            f.inv = Math.max(0, f.inv - dt);
+            f.dashCd = Math.max(0, f.dashCd - dt);
+            let mx = 0,
+                my = 0;
+            if (f.keys.has('l')) mx -= 1;
+            if (f.keys.has('r')) mx += 1;
+            if (f.keys.has('u')) my -= 1;
+            if (f.keys.has('d')) my += 1;
+            const sp = f.slow ? 0.38 : 0.85;
+            const ox = f.x,
+                oy = f.y;
+            if (f.dashT > 0) {
+                f.dashT -= dt;
+                f.x += f.dx * 1.55 * dt;
+                f.y += f.dy * 1.55 * dt;
+            } else if (mx || my) {
+                const n = Math.hypot(mx, my);
+                f.x += (mx / n) * sp * dt;
+                f.y += (my / n) * sp * dt;
+            } else if (f.tx != null) {
+                const ddx = f.tx - f.x,
+                    ddy = f.ty - f.y;
+                const d = Math.hypot(ddx, ddy);
+                const step = Math.min(d, (f.slow ? 0.6 : 1.5) * dt);
+                if (d > 0.002) {
+                    f.x += (ddx / d) * step;
+                    f.y += (ddy / d) * step;
+                }
+            }
+            f.x = vhsClamp(f.x, 0.03, AW - 0.03);
+            f.y = vhsClamp(f.y, 0.03, AH - 0.03);
+            const vx = (f.x - ox) / dt,
+                vy = (f.y - oy) / dt;
+            const v = Math.hypot(vx, vy);
+            if (v > 0.05 && f.dashT <= 0) {
+                f.dx = vx / v;
+                f.dy = vy / v;
+            }
+            f.trail.push({ x: f.x, y: f.y, t: f.t, dash: f.dashT > 0 });
+            while (f.trail.length && f.t - f.trail[0].t > 0.35) f.trail.shift();
+        }
+        function vhs5GhostMove(f, g, dt, AW, AH) {
+            if (g.freed) {
+                // Освобождённый кружит вокруг Тимура и Вани и гасит пули
+                g.orb = (g.orb || g.i * 2.1) + dt * 2.4;
+                const tx = f.x + Math.cos(g.orb) * 0.11,
+                    ty = f.y + Math.sin(g.orb) * 0.11;
+                g.x = vhsLerp(g.x, tx, Math.min(1, dt * 8));
+                g.y = vhsLerp(g.y, ty, Math.min(1, dt * 8));
+                return;
+            }
+            if (g.cur && g.cur.kind === 'run') return; // рывок Арсалана двигает его сам
+            const T = f.t * (1 + g.rage * 0.4) + g.seed;
+            let tx, ty;
+            if (f.phase < 3) {
+                tx = AW / 2 + Math.sin(T * 0.55) * AW * 0.3;
+                ty = AH * 0.24 + Math.sin(T * 0.9) * AH * 0.07;
+            } else {
+                const a = T * 0.33 + g.i * (VHS_TAU / 3);
+                tx = AW / 2 + Math.cos(a) * AW * 0.33;
+                ty = AH * 0.3 + Math.sin(a) * AH * 0.14;
+            }
+            if (f.stage === 'intro' && g.y < 0) g.x = tx;
+            g.x = vhsLerp(g.x, tx, Math.min(1, dt * 2.2));
+            g.y = vhsLerp(g.y, ty, Math.min(1, dt * 2.2));
+        }
+        function vhs5Out(g, beaten) {
+            const f = vhs.p5;
+            f.stage = 'out';
+            f.st = 0;
+            g.left = vhsClamp(g.hp / g.max);
+            vhs5Clear(true);
+            vhsBurst('glitch', 0.5, 0.9);
+            vhsSynStart('growl', 0.35, '', 1.6);
+            if (beaten) {
+                vhsPlay('hit', 0.7, { scare: true });
+                vhsSay(f.phase === 2 ? 'Отбили! Но они вернутся. Все трое.' : 'Отбили! Он уходит в стену…', 2.4, f.phase === 1 ? 'ВАНЯ' : 'ТИМУР');
+            } else vhsSay('Он уходит в стену… Это ещё не всё.', 2.4, 'ВАНЯ');
+        }
+        function vhs5Win() {
+            const f = vhs.p5;
+            f.over = 'win';
+            vhs.p5Freed = f.freedIds.length;
+            vhs.p5FreedIds = f.freedIds.slice();
+            vhsGo('p5_win');
+        }
+        function vhs5Hurt() {
+            const f = vhs.p5;
+            if (f.inv > 0 || f.dashT > 0 || f.over) return;
+            f.hp--;
+            f.inv = 1.5;
+            f.hitFlash = 0.35;
+            vhs5Clear(false, f.x, f.y, 0.22);
+            vhsPlay('hit', 0.75, { scare: true });
+            vhsBurst('shake', 0.35, 0.7);
+            vhsBurst('glitch', 0.35, 0.7);
+            if (f.hp <= 0) {
+                f.over = 'lose';
+                vhs.p5Lost = true;
+                vhsGo('p5_lose');
+                return;
+            }
+            const lines = ['Тимур, держись!', 'Я рядом! Не стой на месте!', 'Ещё немного!'];
+            if (f.hp <= 2) vhsSay(f.hp === 1 ? 'Последний раз… больше нельзя!' : lines[f.hp % lines.length], 1.8, 'ВАНЯ');
+        }
+
+        // ---------- Атаки мертвецов ----------
+        // Пуля: x, y, vx, vy, r — в долях короткой стороны кадра; c — цвет; доп.: w (поворот), wob, home, fuse, delay
+        function vhs5B(x, y, vx, vy, o = {}) {
+            const f = vhs.p5;
+            if (f.bullets.length > 520) return null;
+            const b = Object.assign({ x, y, vx, vy, r: 0.012, c: '255,60,50', t: 0, life: 9 }, o);
+            f.bullets.push(b);
+            return b;
+        }
+        function vhs5Ring(x, y, n, sp, a0, o) {
+            for (let i = 0; i < n; i++) {
+                const a = a0 + (i / n) * VHS_TAU;
+                vhs5B(x, y, Math.cos(a) * sp, Math.sin(a) * sp, o);
+            }
+        }
+        // Куда целиться: ответил «ДА» на «Ты здесь?» — Фог видит точно; промолчал — с промахом
+        function vhs5Aim(g) {
+            const f = vhs.p5;
+            const miss = vhs.p5Answer === 'yes' ? 0 : (Math.random() - 0.5) * 0.22;
+            return Math.atan2(f.y - g.y, f.x - g.x) + miss;
+        }
+        function vhs5GhostAct(f, g, dt, k, AW, AH) {
+            const fin = f.phase === 3;
+            const pace = (fin ? 1.55 : 1) * (1 - k * 0.3) * (1 - g.rage * 0.25);
+            if (!g.cur) {
+                g.wait -= dt;
+                if (g.wait > 0) return;
+                const cyc = g.d.cycle;
+                g.cur = { kind: cyc[g.ci++ % cyc.length], t: 0, n: 0, a: Math.random() * VHS_TAU, dir: g.ci % 2 ? 1 : -1 };
+                vhs5Tell(g, g.cur);
+            }
+            const c = g.cur;
+            c.t += dt;
+            if (vhs5Run(f, g, c, dt, k, fin, AW, AH)) {
+                g.cur = null;
+                g.wait = (0.7 + Math.random() * 0.4) * pace;
+            }
+        }
+        // Предупреждение перед атакой: звук и вспышка вокруг лица
+        function vhs5Tell(g, c) {
+            if (c.kind === 'ring') vhsPlay('flash', 0.35);
+            else if (c.kind === 'radio') {
+                playTone(1400, 0.05, 'square', 0.03);
+                playTone(900, 0.05, 'square', 0.025, 0.06);
+            } else if (c.kind === 'run') vhsPlay('steps', 0.5);
+            else if (c.kind === 'gas') vhsSynStart('rush', 0.25, '', 1.2);
+            else if (c.kind === 'spikes') vhsPlay('riser', 0.35);
+        }
+        // Одна атака. Возвращает true, когда атака закончилась
+        function vhs5Run(f, g, c, dt, k, fin, AW, AH) {
+            const col = g.d.color;
+            const dense = (fin ? 0.7 : 1) * (AW < AH ? 0.8 : 1); // на вертикальном экране пуль меньше: поле уже
+            switch (c.kind) {
+                // Санжи: вспышка камеры — кольцо с разрывом, после короткой «зарядки»
+                case 'ring': {
+                    if (c.t < 0.55) return false;
+                    const n = Math.round((24 + k * 12) * dense);
+                    const gap = Math.random() * VHS_TAU;
+                    for (let i = 0; i < n; i++) {
+                        const a = c.a + (i / n) * VHS_TAU;
+                        const d = Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap)));
+                        if (d < 0.32) continue;
+                        vhs5B(g.x, g.y, Math.cos(a) * 0.33, Math.sin(a) * 0.33, { c: '255,240,230' });
+                    }
+                    vhsBurst('white', 0.08, vhs.calm ? 0.1 : 0.25);
+                    return true;
+                }
+                // Санжи: плёнка — вращающаяся спираль
+                case 'spiral': {
+                    const dur = 3.2 + k;
+                    const step = 0.085 / dense;
+                    while (c.n * step < Math.min(c.t, dur)) {
+                        const arms = fin ? 2 : 3;
+                        const a = c.a + c.n * 0.27 * c.dir;
+                        for (let j = 0; j < arms; j++) {
+                            const aa = a + (j / arms) * VHS_TAU;
+                            vhs5B(g.x, g.y, Math.cos(aa) * 0.34, Math.sin(aa) * 0.34, { c: col });
+                        }
+                        c.n++;
+                    }
+                    return c.t >= dur;
+                }
+                // Санжи: фото летят к тебе и рассыпаются
+                case 'photos': {
+                    const n = fin ? 3 : 4 + Math.round(k);
+                    while (c.n < n && c.t >= c.n * 0.35) {
+                        const a = vhs5Aim(g) + (c.n - (n - 1) / 2) * 0.35;
+                        vhs5B(g.x, g.y, Math.cos(a) * 0.42, Math.sin(a) * 0.42, { r: 0.026, photo: true, fuse: 0.95, c: '255,230,200', rot: Math.random() * 6 });
+                        c.n++;
+                    }
+                    return c.n >= n && c.t > n * 0.35 + 0.4;
+                }
+                // Арсалан: рация — очереди веером точно в тебя
+                case 'radio': {
+                    const bursts = fin ? 2 : 3;
+                    while (c.n < bursts && c.t >= 0.35 + c.n * 0.38) {
+                        const a = vhs5Aim(g);
+                        const m = 5 + Math.round(k * 2);
+                        for (let j = 0; j < m; j++) {
+                            const aa = a + (j - (m - 1) / 2) * 0.16;
+                            vhs5B(g.x, g.y, Math.cos(aa) * 0.55, Math.sin(aa) * 0.55, { c: col, r: 0.011 });
+                        }
+                        vhsPlay('gun', 0.25, { rate: 1.4 });
+                        c.n++;
+                    }
+                    return c.n >= bursts && c.t > 0.35 + bursts * 0.38;
+                }
+                // Арсалан: помехи — дождь из «снега» сверху, волнами
+                case 'rain': {
+                    const dur = 3 + k;
+                    const step = (0.075 - k * 0.02) / dense;
+                    while (c.n * step < Math.min(c.t, dur)) {
+                        const x = Math.random() * AW;
+                        vhs5B(x, -0.02, 0, 0.3 + Math.random() * 0.1, { c: '230,230,255', wob: 0.6 + Math.random() * 0.6, ph: Math.random() * 6, r: 0.01 });
+                        c.n++;
+                    }
+                    return c.t >= dur;
+                }
+                // Арсалан: бег — проносится через кадр и оставляет за собой мины
+                case 'run': {
+                    if (!c.from) {
+                        c.y = AH * (0.14 + Math.random() * 0.4);
+                        c.from = g.x < AW / 2 ? -0.1 : AW + 0.1;
+                        c.to = c.from < 0 ? AW + 0.1 : -0.1;
+                        f.lines.push({ x1: -0.1, y1: c.y, x2: AW + 0.1, y2: c.y, t: 0, warn: 0.7, live: 0, w: 0.012, c: col, soft: true });
+                    }
+                    if (c.t < 0.7) {
+                        g.x = vhsLerp(g.x, c.from, Math.min(1, dt * 6));
+                        g.y = vhsLerp(g.y, c.y, Math.min(1, dt * 6));
+                        return false;
+                    }
+                    const p = vhsSeg(c.t, 0.7, 1.5);
+                    g.x = vhsLerp(c.from, c.to, p);
+                    g.y = c.y;
+                    if (p < 1 && c.t - (c.last || 0) > 0.035) {
+                        c.last = c.t;
+                        vhs5B(g.x, g.y, 0, 0, { c: col, delay: 0.55, go: [(Math.random() - 0.5) * 0.25, 0.22 + Math.random() * 0.12] });
+                    }
+                    return c.t >= 1.7;
+                }
+                // Артём: газ — медленные облака, ползут за тобой
+                case 'gas': {
+                    const n = fin ? 2 : 3;
+                    while (c.n < n && c.t >= c.n * 0.4) {
+                        const a = vhs5Aim(g) + (c.n - (n - 1) / 2) * 0.7;
+                        vhs5B(g.x, g.y, Math.cos(a) * 0.14, Math.sin(a) * 0.14, { r: 0.05, c: '120,200,70', gas: true, home: 0.5, life: 6.5 });
+                        c.n++;
+                    }
+                    return c.t >= n * 0.4 + 0.6;
+                }
+                // Артём: шипы — линии через кадр, сначала тонкое предупреждение
+                case 'spikes': {
+                    const n = (fin ? 2 : 3) + Math.round(k * 2);
+                    while (c.n < n && c.t >= c.n * 0.3) {
+                        const a = Math.random() * Math.PI;
+                        const off = (Math.random() - 0.5) * 0.35;
+                        const cx = f.x + Math.cos(a + Math.PI / 2) * off,
+                            cy = f.y + Math.sin(a + Math.PI / 2) * off;
+                        const L = 3;
+                        f.lines.push({ x1: cx - Math.cos(a) * L, y1: cy - Math.sin(a) * L, x2: cx + Math.cos(a) * L, y2: cy + Math.sin(a) * L, t: 0, warn: 0.85, live: 0.3, w: 0.016, c: '150,20,20' });
+                        c.n++;
+                    }
+                    return c.n >= n && c.t > n * 0.3 + 1.2;
+                }
+                // Артём: цветок — изогнутые лепестки, по очереди в разные стороны
+                case 'flower': {
+                    const waves = fin ? 4 : 6;
+                    while (c.n < waves && c.t >= c.n * 0.28) {
+                        const m = 9 + Math.round(k * 3);
+                        const w = (c.n % 2 ? 1 : -1) * 0.95;
+                        vhs5Ring(g.x, g.y, m, 0.27, c.a + c.n * 0.2, { c: col, w });
+                        c.n++;
+                    }
+                    return c.n >= waves && c.t > waves * 0.28 + 0.3;
+                }
+            }
+            return true;
+        }
+        function vhs5Bullets(f, dt, AW, AH) {
+            const hitR = VHS5_PR;
+            const spirits = f.ghosts.filter((g) => g.on && g.freed);
+            const keep = [];
+            for (const b of f.bullets) {
+                b.t += dt;
+                if (b.delay) {
+                    if (b.t < b.delay) {
+                        keep.push(b);
+                        continue;
+                    }
+                    if (b.go) {
+                        b.vx = b.go[0];
+                        b.vy = b.go[1];
+                        b.go = null;
+                    }
+                }
+                if (b.w) {
+                    const ca = Math.cos(b.w * dt),
+                        sa = Math.sin(b.w * dt);
+                    const vx = b.vx * ca - b.vy * sa;
+                    b.vy = b.vx * sa + b.vy * ca;
+                    b.vx = vx;
+                }
+                if (b.home) {
+                    const a = Math.atan2(f.y - b.y, f.x - b.x);
+                    const sp = Math.hypot(b.vx, b.vy);
+                    b.vx = vhsLerp(b.vx, Math.cos(a) * sp, Math.min(1, b.home * dt));
+                    b.vy = vhsLerp(b.vy, Math.sin(a) * sp, Math.min(1, b.home * dt));
+                }
+                b.x += b.vx * dt + (b.wob ? Math.cos(b.t * 5 + b.ph) * b.wob * 0.12 * dt : 0);
+                b.y += b.vy * dt;
+                if (b.photo && b.t >= b.fuse) {
+                    vhs5Ring(b.x, b.y, 8, 0.26, b.rot, { c: '255,90,70' });
+                    continue;
+                }
+                if (b.t > b.life || b.x < -0.15 || b.y < -0.15 || b.x > AW + 0.15 || b.y > AH + 0.15) continue;
+                // Освобождённые друзья гасят пули
+                if (spirits.some((s) => Math.hypot(s.x - b.x, s.y - b.y) < 0.035 + b.r)) {
+                    if (f.sparks.length < 160) f.sparks.push({ x: b.x, y: b.y, vx: 0, vy: -0.08, t: 0, life: 0.4, c: '255,220,140' });
+                    continue;
+                }
+                const hr = b.gas ? b.r * 0.6 : b.r;
+                if (Math.hypot(b.x - f.x, b.y - f.y) < hr + hitR) {
+                    vhs5Hurt();
+                    if (f.over) return;
+                    if (!b.gas) continue;
+                }
+                keep.push(b);
+            }
+            f.bullets = keep;
+            // Линии-шипы и след рывка Арсалана
+            f.lines = f.lines.filter((l) => {
+                l.t += dt;
+                if (l.t < l.warn) return true;
+                if (!l.soft && l.t < l.warn + l.live && vhs5SegDist(f.x, f.y, l) < l.w + hitR) vhs5Hurt();
+                return l.t < l.warn + l.live;
+            });
+            // Касание мертвеца — тоже попадание; рывок сквозь него — удар
+            f.ghosts.forEach((g) => {
+                if (!g.on || g.freed || g.a < 0.6) return;
+                const d = Math.hypot(g.x - f.x, g.y - f.y);
+                if (f.dashT > 0 && d < VHS5_GR + 0.03 && !f.hitDash.has(g.i)) {
+                    f.hitDash.add(g.i);
+                    vhs5Damage(g, 7, true);
+                } else if (d < VHS5_GR * 0.7) vhs5Hurt();
+            });
+        }
+        function vhs5SegDist(px, py, l) {
+            const dx = l.x2 - l.x1,
+                dy = l.y2 - l.y1;
+            const q = vhsClamp(((px - l.x1) * dx + (py - l.y1) * dy) / (dx * dx + dy * dy));
+            return Math.hypot(px - (l.x1 + dx * q), py - (l.y1 + dy * q));
+        }
+
+        // ---------- Дробовик Вани: сам стреляет в ближайшего ----------
+        function vhs5Shoot(f, dt) {
+            f.shotCd -= dt;
+            if (f.shotCd > 0 || f.stage !== 'fight') return;
+            const vx = f.x + 0.022,
+                vy = f.y + 0.012;
+            let best = null,
+                bd = 9;
+            f.ghosts.forEach((g) => {
+                if (!g.on || g.freed || g.a < 0.6) return;
+                const d = Math.hypot(g.x - vx, g.y - vy);
+                if (d < bd) {
+                    bd = d;
+                    best = g;
+                }
+            });
+            if (!best) return;
+            f.shotCd = 0.5;
+            const a = Math.atan2(best.y - vy, best.x - vx);
+            for (let i = 0; i < 5; i++) {
+                const aa = a + (i - 2) * 0.09 + (Math.random() - 0.5) * 0.05;
+                const sp = 1.5 + Math.random() * 0.2;
+                f.pellets.push({ x: vx, y: vy, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0 });
+            }
+            f.muzzle = 0.08;
+            vhsPlay('shot', 0.16);
+        }
+        function vhs5Pellets(f, dt) {
+            f.muzzle = Math.max(0, (f.muzzle || 0) - dt);
+            f.pellets = f.pellets.filter((p) => {
+                p.t += dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                if (p.t > 0.5) return false;
+                for (const g of f.ghosts) {
+                    if (!g.on || g.freed || g.a < 0.6) continue;
+                    if (Math.hypot(g.x - p.x, g.y - p.y) < VHS5_GR) {
+                        vhs5Damage(g, 1);
+                        if (f.sparks.length < 160) f.sparks.push({ x: p.x, y: p.y, vx: -p.vx * 0.05, vy: -p.vy * 0.05, t: 0, life: 0.25, c: '255,220,120' });
+                        return false;
+                    }
+                }
+                return true;
+            });
+        }
+        function vhs5Damage(g, n, dash) {
+            const f = vhs.p5;
+            if (f.stage !== 'fight' || g.hp <= 0) return;
+            g.hp = Math.max(0, g.hp - n);
+            g.hurt = 0.12;
+            if (dash) {
+                vhsPlay('punch', 0.5);
+                vhsBurst('shake', 0.15, 0.4);
+            }
+            if (g.hp > 0) return;
+            if (f.phase === 3) vhs5Free(g);
+        }
+        // Фаза IV: добитый мертвец вспоминает, кто он, и кружит рядом, гася пули
+        function vhs5Free(g) {
+            const f = vhs.p5;
+            g.freed = true;
+            g.cur = null;
+            f.freedIds.push(g.d.id);
+            f.hp = Math.min(VHS5_HP, f.hp + 1);
+            vhsBurst('white', 0.25, vhs.calm ? 0.12 : 0.45);
+            vhsPlay('angel', 0.5, { fade: 200 });
+            vhsSay(g.d.free, 2.8, g.d.name);
+            vhs5Clear(false, g.x, g.y, 0.3);
+            vhs5Bars(true);
+        }
+
+        // ---------- Рисование ----------
+        // Фон: кабинет 108 в темноте, на стене — «ТЫ ШЕСТОЙ»
+        function vhs5Arena(t) {
+            const { W, H } = vhs;
+            const f = vhs.p5;
+            const fin = f && f.phase === 3;
+            vhsPlainShot(vhsArtOr('klass'), { x: 0.6 + Math.sin(t * 0.3) * 0.01, y: 0.42, z: vhsZ(1.28 + Math.sin(t * 0.7) * 0.015) }, 1);
+            const b = vhs.b;
+            b.globalAlpha = 1;
+            b.globalCompositeOperation = 'source-over';
+            b.fillStyle = 'rgba(6,2,4,0.6)';
+            b.fillRect(0, 0, W, H);
+            vhsTint(fin ? 'rgb(190,90,96)' : 'rgb(160,110,112)');
+            vhs5Scrawl('ТЫ ШЕСТОЙ', W / 2, H * 0.14, vhs4S() * 0.11, 0.18 + (fin ? 0.12 * (0.5 + Math.sin(t * 2) * 0.5) : 0));
+            // Красный туман по краям
+            const g = b.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+            g.addColorStop(0, 'rgba(0,0,0,0)');
+            g.addColorStop(1, `rgba(90,0,8,${fin ? 0.6 : 0.45})`);
+            b.fillStyle = g;
+            b.fillRect(0, 0, W, H);
+        }
+        function vhs5DrawGhost(g, t) {
+            if (g.a <= 0.01) return;
+            const { S } = vhs5Dims();
+            const b = vhs.b;
+            const d = g.d;
+            const rage = g.rage > 0.3 && d.rageImg;
+            const face = g.freed ? vhs5Face(d.img, d.crop, '#d8c39c') : vhs5Face(rage ? d.rageImg : d.img, rage ? d.rageCrop : d.crop, '#e8806e');
+            const x = g.x * S,
+                y = g.y * S;
+            const R = (g.freed ? 0.045 : VHS5_GR) * S;
+            b.save();
+            b.globalCompositeOperation = 'lighter';
+            const col = g.freed ? '255,220,140' : d.color;
+            const pulse = 0.5 + Math.sin(t * 6 + g.i) * 0.5;
+            const halo = b.createRadialGradient(x, y, R * 0.4, x, y, R * 1.9);
+            halo.addColorStop(0, `rgba(${col},${(0.35 * g.a).toFixed(3)})`);
+            halo.addColorStop(1, `rgba(${col},0)`);
+            b.fillStyle = halo;
+            b.fillRect(x - R * 2, y - R * 2, R * 4, R * 4);
+            b.restore();
+            if (face) {
+                const j = vhs.calm ? 0 : S * 0.0015 * (1 + pulse);
+                b.save();
+                b.globalAlpha = g.a;
+                b.drawImage(face, x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
+                if (!g.freed && !vhs.calm) {
+                    b.globalCompositeOperation = 'lighter';
+                    b.globalAlpha = 0.22 * g.a;
+                    b.drawImage(face, x - R * 1.15 + j, y - R * 1.15, R * 2.3, R * 2.3);
+                    b.drawImage(face, x - R * 1.15 - j, y - R * 1.15 + j * 0.5, R * 2.3, R * 2.3);
+                }
+                if (g.hurt > 0) {
+                    b.globalCompositeOperation = 'lighter';
+                    b.globalAlpha = 0.6 * g.a;
+                    b.drawImage(face, x - R * 1.15, y - R * 1.15, R * 2.3, R * 2.3);
+                }
+                b.restore();
+            } else {
+                b.fillStyle = `rgba(${col},${0.6 * g.a})`;
+                b.beginPath();
+                b.arc(x, y, R, 0, VHS_TAU);
+                b.fill();
+            }
+            // Подпись снизу, как на фото
+            if (!g.freed && g.a > 0.3) {
+                b.save();
+                b.globalAlpha = g.a * 0.85;
+                b.font = `bold ${Math.max(7, Math.round(S * 0.032))}px "Courier New", monospace`;
+                b.textAlign = 'center';
+                b.textBaseline = 'top';
+                b.fillStyle = `rgb(${col})`;
+                b.fillText(d.name, x, y + R * 1.05);
+                b.restore();
+            }
+        }
+        function vhs5DrawBattle(t, frozen) {
+            const f = vhs.p5;
+            vhs5Arena(t);
+            if (!f) return;
+            const { S } = vhs5Dims();
+            const b = vhs.b;
+            // Линии: предупреждение — тонкая мигающая, удар — толстая тёмная с красной каймой
+            f.lines.forEach((l) => {
+                b.save();
+                b.lineCap = 'round';
+                if (l.t < l.warn) {
+                    const blink = vhs.calm ? 0.5 : 0.35 + 0.35 * Math.sin(l.t * 30);
+                    b.strokeStyle = `rgba(${l.soft ? l.c : '255,40,40'},${(blink * (0.4 + 0.6 * (l.t / l.warn))).toFixed(3)})`;
+                    b.lineWidth = Math.max(1, S * 0.004);
+                } else {
+                    b.strokeStyle = 'rgba(255,40,40,0.8)';
+                    b.lineWidth = l.w * 2 * S + 3;
+                    b.beginPath();
+                    b.moveTo(l.x1 * S, l.y1 * S);
+                    b.lineTo(l.x2 * S, l.y2 * S);
+                    b.stroke();
+                    b.strokeStyle = '#080204';
+                    b.lineWidth = l.w * 2 * S;
+                }
+                b.beginPath();
+                b.moveTo(l.x1 * S, l.y1 * S);
+                b.lineTo(l.x2 * S, l.y2 * S);
+                b.stroke();
+                b.restore();
+            });
+            f.ghosts.forEach((g) => g.on && !g.freed && vhs5DrawGhost(g, t));
+            // Пули
+            b.save();
+            b.globalCompositeOperation = 'lighter';
+            for (const p of f.bullets) {
+                if (p.gas) continue;
+                if (p.photo) continue;
+                const s = p.r * S * 2.8 * (p.delay && p.t < p.delay ? 0.6 + 0.4 * (p.t / p.delay) : 1);
+                b.drawImage(vhs5Dot(p.c), p.x * S - s / 2, p.y * S - s / 2, s, s);
+            }
+            // Дробь Вани
+            b.strokeStyle = 'rgba(255,215,120,0.9)';
+            b.lineWidth = Math.max(1, S * 0.004);
+            b.beginPath();
+            for (const p of f.pellets) {
+                b.moveTo(p.x * S, p.y * S);
+                b.lineTo((p.x - p.vx * 0.02) * S, (p.y - p.vy * 0.02) * S);
+            }
+            b.stroke();
+            for (const s of f.sparks) {
+                const k = 1 - s.t / s.life;
+                b.fillStyle = `rgba(${s.c},${k.toFixed(3)})`;
+                const z = Math.max(1, S * 0.006 * k);
+                b.fillRect(s.x * S - z / 2, s.y * S - z / 2, z, z);
+            }
+            b.restore();
+            // Газ и фото рисуем поверх обычным режимом
+            for (const p of f.bullets) {
+                if (p.gas) {
+                    const r = p.r * S * 1.5;
+                    const a = Math.min(1, p.t * 2, (p.life - p.t) * 1.5);
+                    const gr = b.createRadialGradient(p.x * S, p.y * S, 0, p.x * S, p.y * S, r);
+                    gr.addColorStop(0, `rgba(150,220,90,${(0.55 * a).toFixed(3)})`);
+                    gr.addColorStop(0.55, `rgba(110,180,60,${(0.35 * a).toFixed(3)})`);
+                    gr.addColorStop(1, 'rgba(90,150,50,0)');
+                    b.fillStyle = gr;
+                    b.fillRect(p.x * S - r, p.y * S - r, r * 2, r * 2);
+                } else if (p.photo) {
+                    const w = p.r * S * 1.6,
+                        h = w * 1.25;
+                    b.save();
+                    b.translate(p.x * S, p.y * S);
+                    b.rotate(p.rot + p.t * 4);
+                    b.fillStyle = '#d9cfb8';
+                    b.fillRect(-w / 2, -h / 2, w, h);
+                    b.fillStyle = p.t > p.fuse - 0.3 && Math.floor(p.t * 20) % 2 ? '#ff3020' : '#3a2020';
+                    b.fillRect(-w * 0.38, -h * 0.38, w * 0.76, h * 0.56);
+                    b.restore();
+                }
+            }
+            // Освобождённые друзья
+            f.ghosts.forEach((g) => g.on && g.freed && vhs5DrawGhost(g, t));
+            vhs5DrawHeroes(f, t, S, frozen);
+            if (f.hitFlash > 0) vhsTint(`rgba(200,10,10,${(f.hitFlash * (vhs.calm ? 0.4 : 1.1)).toFixed(3)})`, 'source-over');
+        }
+        // Тимур и Ваня: два лица спина к спине, белая точка между ними — куда попадают пули
+        function vhs5DrawHeroes(f, t, S, frozen) {
+            const b = vhs.b;
+            // След рывка
+            if (f.trail.length > 1) {
+                b.save();
+                b.globalCompositeOperation = 'lighter';
+                b.lineCap = 'round';
+                for (let i = 1; i < f.trail.length; i++) {
+                    const p0 = f.trail[i - 1],
+                        p1 = f.trail[i];
+                    const k = 1 - (f.t - p1.t) / 0.35;
+                    b.strokeStyle = p1.dash ? `rgba(140,190,255,${(0.8 * k).toFixed(3)})` : `rgba(140,190,255,${(0.18 * k).toFixed(3)})`;
+                    b.lineWidth = (p1.dash ? 0.03 : 0.012) * S * k + 1;
+                    b.beginPath();
+                    b.moveTo(p0.x * S, p0.y * S);
+                    b.lineTo(p1.x * S, p1.y * S);
+                    b.stroke();
+                }
+                b.restore();
+            }
+            const blink = f.inv > 0 && !frozen && Math.floor(f.inv * 12) % 2 === 0;
+            const r = 0.04 * S;
+            const x = f.x * S,
+                y = f.y * S;
+            b.save();
+            b.globalAlpha = blink ? 0.35 : 1;
+            [
+                ['timur', [0.5, 0.36, 0.85], '#9cb8ff', -1, '#7fb2ff'],
+                ['vanya', [0.4, 0.36, 0.42], '#ffd98a', 1, '#f5b83d'],
+            ].forEach(([key, crop, tint, side, ring]) => {
+                const cx = x + side * r * 0.95,
+                    cy = y + r * 0.15;
+                const face = vhs5Face(key, crop, tint);
+                if (face) b.drawImage(face, cx - r * 1.1, cy - r * 1.1, r * 2.2, r * 2.2);
+                b.strokeStyle = ring;
+                b.lineWidth = Math.max(1, S * 0.004);
+                b.beginPath();
+                b.arc(cx, cy, r * 0.9, 0, VHS_TAU);
+                b.stroke();
+            });
+            // Вспышка дробовика Вани
+            if (f.muzzle > 0) {
+                b.globalCompositeOperation = 'lighter';
+                b.drawImage(vhs5Dot('255,200,90'), x + r * 0.95 - r, y - r * 0.9, r * 2, r * 2);
+                b.globalCompositeOperation = 'source-over';
+            }
+            // Сердце — точка попадания, и кольцо готовности рывка
+            b.globalAlpha = 1;
+            b.fillStyle = '#fff';
+            b.beginPath();
+            b.arc(x, y, Math.max(1.5, VHS5_PR * S), 0, VHS_TAU);
+            b.fill();
+            b.strokeStyle = f.dashCd > 0 ? 'rgba(140,190,255,0.35)' : 'rgba(170,210,255,0.9)';
+            b.lineWidth = Math.max(1, S * 0.003);
+            b.beginPath();
+            b.arc(x, y, r * 2.2, -Math.PI / 2, -Math.PI / 2 + VHS_TAU * (1 - f.dashCd / 1.9));
+            b.stroke();
+            b.restore();
+        }
+
+        // ---------- Надписи боя (HTML поверх кадра) ----------
+        function vhs5HudShow() {
+            $('vhs5-hud').hidden = false;
+            $('vhs5-dash').hidden = false;
+            vhs5Bars(true);
+            vhs.p5Shown = {};
+        }
+        function vhs5HudHide() {
+            const hud = $('vhs5-hud');
+            if (hud) hud.hidden = true;
+            const dash = $('vhs5-dash');
+            if (dash) dash.hidden = true;
+        }
+        // Полоски мертвецов: красная — сколько ещё бить, золотая — освобождён
+        function vhs5Bars(rebuild) {
+            const f = vhs.p5;
+            const box = $('vhs5-bars');
+            if (!f || !box) return;
+            const list = f.ghosts.filter((g) => g.on);
+            if (rebuild) {
+                box.textContent = '';
+                list.forEach((g) => {
+                    const row = makeEl('div', 'vhs5-bar' + (g.freed ? ' is-free' : ''));
+                    row.append(makeEl('span', 'vhs5-bar__name', g.freed ? g.d.name + ' · СВОБОДЕН' : g.d.name));
+                    const m = makeEl('span', 'vhs5-bar__meter');
+                    m.append(makeEl('i'));
+                    row.append(m);
+                    row.dataset.id = g.d.id;
+                    box.append(row);
+                });
+            }
+            list.forEach((g) => {
+                const row = box.querySelector(`[data-id="${g.d.id}"] i`);
+                if (row) row.style.transform = `scaleX(${g.freed ? 1 : (g.hp / g.max).toFixed(3)})`;
+            });
+        }
+        function vhs5Hud() {
+            const f = vhs.p5;
+            const s = vhs.p5Shown || (vhs.p5Shown = {});
+            if (s.hp !== f.hp) {
+                s.hp = f.hp;
+                $('vhs5-hearts').textContent = '♥'.repeat(Math.max(0, f.hp)) + '♡'.repeat(Math.max(0, VHS5_HP - f.hp));
+            }
+            const left = Math.max(0, Math.ceil(f.L - f.t));
+            if (s.left !== left) {
+                s.left = left;
+                $('vhs5-time').textContent = `${Math.floor(left / 60)}:${vhsP2(left % 60)}`;
+                $('vhs5-song').style.transform = `scaleX(${vhsClamp(f.t / f.L).toFixed(4)})`;
+            }
+            const ready = f.dashCd <= 0;
+            if (s.ready !== ready) {
+                s.ready = ready;
+                $('vhs5-dash').classList.toggle('is-ready', ready);
+            }
+            if (vhs.frame % 4 === 0) vhs5Bars(false);
+        }
+        // «Переиграть»: с начала той фазы, где проиграл (песня — с той же секунды)
+        function vhs5Retry() {
+            vhs5Resume = vhs && vhs.p5Check ? Object.assign({}, vhs.p5Check) : null;
+            vhsReplayDev = !!(vhs && (vhs.fromDev || vhs.jumped));
+            triggerVHSEnding('p5_battle');
+        }
 
         // Рост Фога в кадре: на вертикальном экране меньше, чтобы он не закрывал всё
         const vhs4Fh = (k) => vhs.H * k * (vhs.portrait ? 0.62 : 1);
