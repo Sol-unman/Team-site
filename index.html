@@ -8973,6 +8973,11 @@
     <audio id="snd-vhs-battle" preload="none"><source src="core_battle_theme.mp3" type="audio/mpeg"></audio>
     <audio id="snd-vhs-angel" preload="none"><source src="angel_song.mp3" type="audio/mpeg"></audio>
     <audio id="snd-vhs-gun" preload="none"><source src="vhs_gun.mp3" type="audio/mpeg"><source src="awp_shot.mp3" type="audio/mpeg"></audio>
+    <!-- Фоновая музыка кассет I–IV (Kevin MacLeod, CC BY 4.0 — см. CREDITS.md). Играет тихо под атмосферой и замолкает в паузах, погонях и битвах. -->
+    <audio id="snd-vhs-score1" preload="none"><source src="vhs_score1.mp3" type="audio/mpeg"></audio>
+    <audio id="snd-vhs-score2" preload="none"><source src="vhs_score2.mp3" type="audio/mpeg"></audio>
+    <audio id="snd-vhs-score3" preload="none"><source src="vhs_score3.mp3" type="audio/mpeg"></audio>
+    <audio id="snd-vhs-score4" preload="none"><source src="vhs_score4.mp3" type="audio/mpeg"></audio>
     <!-- ПЕСНЯ ДЛЯ БИТВЫ В ЧАСТИ V: положи свой трек рядом с index.html под именем part5_song.mp3 (или впиши сюда своё имя файла). Битва длится столько же, сколько песня. -->
     <audio id="snd-vhs-p5song" src="part5_song.mp3" preload="none"></audio>
 
@@ -14238,10 +14243,42 @@
             'angel',
             'gun',
             'p5song',
+            'score1',
+            'score2',
+            'score3',
+            'score4',
         ];
         // «Подложки» — длинные звуки, громкость которых сцены задают целиком (vhsBeds)
         const VHS_BEDS = ['ambience', 'drone', 'breath', 'heart', 'static', 'musicbox', 'credits', 'tension', 'zap', 'battle'];
+        // Жуткие фото для кассет I–IV (Wikimedia Commons, свободные лицензии — см. CREDITS.md).
+        // Появляются как двойная экспозиция, вспышка-кадр при испуге и фон в чёрных титрах.
+        const VHS_HAUNT = {
+            1: ['haunt_board', 'haunt_corridor', 'haunt_mannequin', 'haunt_class1'],
+            2: ['haunt_silent', 'haunt_stairs_down', 'haunt_stairs_up', 'haunt_doors'],
+            3: ['haunt_platform', 'haunt_doll', 'haunt_forest', 'haunt_corridor'],
+            4: ['haunt_gallery', 'haunt_doors', 'haunt_mannequin', 'haunt_stairs_down'],
+        };
+        // Фон для полностью чёрных титров: сцена → [фото, до какой секунды]
+        const VHS_HAUNT_BACK = { epilogue: ['haunt_corridor', 12.6], p4_tape: ['haunt_gallery', 99] };
+        // Где фото не появляются: интерактив, выборы, испытания, финальные экраны, титры
+        const VHS_HAUNT_SKIP = new Set([
+            'flash', 'credits', 'end', 'p2_signal', 'p2_chase', 'p2_end', 'p3_choice', 'p3_dodge', 'p3_punch',
+            'p3_lasers', 'p3_arm', 'p3_end', 'p4_click', 'p4_vs', 'p4_game', 'p4_bullets', 'p4_cont', 'p4_end',
+            'p4_chase', 'p4_corner', 'p4_grab',
+        ]);
         const VHS_IMAGES = {
+            haunt_board: 'vhs_haunt_board.jpg',
+            haunt_corridor: 'vhs_haunt_corridor.jpg',
+            haunt_mannequin: 'vhs_haunt_mannequin.jpg',
+            haunt_class1: 'vhs_haunt_class1.jpg',
+            haunt_silent: 'vhs_haunt_silent.jpg',
+            haunt_stairs_down: 'vhs_haunt_stairs_down.jpg',
+            haunt_stairs_up: 'vhs_haunt_stairs_up.jpg',
+            haunt_doors: 'vhs_haunt_doors.jpg',
+            haunt_platform: 'vhs_haunt_platform.jpg',
+            haunt_doll: 'vhs_haunt_doll.jpg',
+            haunt_forest: 'vhs_haunt_forest.jpg',
+            haunt_gallery: 'vhs_haunt_gallery.jpg',
             hall2: 'vhs2_hall.png',
             klass2: 'vhs2_class.png',
             hall3: 'vhs3_hall.png',
@@ -15795,6 +15832,7 @@
             vhs.rates.delete(name);
             vhs.playing.add(name);
             const v = vhsClamp(vol * (scare && vhs.calm ? 0.55 : 1));
+            if (scare || name === 'scream' || name === 'slam' || name === 'hit') vhsHauntFlash();
             try {
                 a.currentTime = from;
             } catch (e) {
@@ -15884,6 +15922,27 @@
                 const on = vhs.playing.has(name);
                 if (target > 0) {
                     if (!on) vhsPlay(name, target, { loop: name !== 'credits', fade: ms });
+                    else vhsFade(name, target, ms);
+                } else if (on) vhsStop(name, ms);
+            });
+            vhsScore(levels, ms);
+        }
+        // Музыка кассеты I–IV: тихо звучит, пока в сцене есть атмосфера (гул/эмбиент),
+        // и замолкает в тишине, на помехах, в погонях, битвах и титрах. Продолжает с того же места.
+        function vhsScore(levels, ms) {
+            const part = vhs.part >= 1 && vhs.part <= 4 ? vhs.part : 0;
+            const loud = (k) => (levels[k] || 0) > 0;
+            const busy = ['credits', 'battle', 'tension', 'musicbox', 'zap', 'angel'].some(loud);
+            const mood = loud('drone') || loud('ambience');
+            let level = part && mood && !busy ? (loud('heart') || loud('breath') ? 0.16 : 0.24) : 0;
+            [1, 2, 3, 4].forEach((n) => {
+                const name = 'score' + n;
+                const a = vhsSnd(name);
+                if (!a) return;
+                const target = n === part ? level : 0;
+                const on = vhs.playing.has(name);
+                if (target > 0) {
+                    if (!on || vhs.fades.get(name)?.stop) vhsPlay(name, target, { loop: true, fade: ms, from: on ? a.currentTime : (a.currentTime || 0) });
                     else vhsFade(name, target, ms);
                 } else if (on) vhsStop(name, ms);
             });
@@ -16205,10 +16264,81 @@
             b.globalAlpha = 1;
             b.globalCompositeOperation = 'source-over';
             sc.draw(vhs.t);
+            vhsHaunt();
             const fx = vhsFxReset(vhs.fx);
             if (sc.fx) sc.fx(vhs.t, fx);
             vhsApplyBursts(fx);
             vhsPost(fx);
+        }
+
+        // ---------- Жуткие фото поверх кадра (кассеты I–IV) ----------
+        function vhsHauntOk() {
+            if (!vhs || !(vhs.part >= 1 && vhs.part <= 4) || !vhsImgs) return false;
+            if (VHS_HAUNT_SKIP.has(vhs.scene)) return false;
+            if (!$('vhs-choice').hidden || !$('vhs3-choice').hidden) return false;
+            return true;
+        }
+        function vhsHauntPick() {
+            const pool = VHS_HAUNT[vhs.part] || [];
+            const ok = pool.filter((k) => vhsImgOk(vhsImgs[k]) && k !== vhs.hauntLast);
+            if (!ok.length) return null;
+            const k = ok[Math.floor(Math.random() * ok.length)];
+            vhs.hauntLast = k;
+            return k;
+        }
+        // Кадр-вспышка на долю секунды в момент испуга (в спокойном режиме — нет)
+        function vhsHauntFlash() {
+            if (vhs.calm || !vhsHauntOk()) return;
+            const k = vhsHauntPick();
+            if (k) vhs.hauntFlash = { k, until: vhs.total + 0.14 + Math.random() * 0.06, neg: Math.random() < 0.5 };
+        }
+        function vhsHaunt() {
+            const b = vhs.b,
+                W = vhs.W,
+                H = vhs.H;
+            if (vhs.hauntScene !== vhs.scene) {
+                vhs.hauntScene = vhs.scene;
+                vhs.hauntGhost = null;
+                vhs.hauntNext = vhs.total + 5 + Math.random() * 5;
+            }
+            if (!vhsHauntOk()) return;
+            b.save();
+            b.setTransform(1, 0, 0, 1, 0, 0);
+            // 1) фон в чёрных титрах: тусклое фото медленно наезжает
+            const back = VHS_HAUNT_BACK[vhs.scene];
+            if (back && vhs.t < back[1] && vhsImgOk(vhsImgs[back[0]])) {
+                const k = Math.min(1, vhs.t / 2.5) * (back[1] < 99 ? Math.min(1, (back[1] - vhs.t) / 1.2) : 1);
+                const z = 1 + vhs.t * 0.012;
+                b.globalAlpha = 0.5 * Math.max(0, k);
+                vhsCover(b, vhsImgs[back[0]], (W - W * z) / 2, (H - H * z) / 2, W * z, H * z, 0.5);
+            }
+            // 2) двойная экспозиция: раз в 9–16 с фото проступает сквозь кадр и тает
+            if (!vhs.hauntGhost && vhs.total >= vhs.hauntNext && !back) {
+                const k = vhsHauntPick();
+                if (k) vhs.hauntGhost = { k, t0: vhs.total, dur: 1.6 + Math.random() * 0.8, dx: Math.random() - 0.5 };
+                vhs.hauntNext = vhs.total + 9 + Math.random() * 7;
+            }
+            const g = vhs.hauntGhost;
+            if (g) {
+                const p = (vhs.total - g.t0) / g.dur;
+                if (p >= 1) vhs.hauntGhost = null;
+                else {
+                    const z = 1.06 + p * 0.05;
+                    b.globalAlpha = Math.sin(Math.PI * p) * (vhs.calm ? 0.15 : 0.28);
+                    vhsCover(b, vhsImgs[g.k], (W - W * z) / 2 + g.dx * W * 0.03 * p, (H - H * z) / 2, W * z, H * z, 0.5);
+                }
+            }
+            // 3) кадр-вспышка при испуге
+            const f = vhs.hauntFlash;
+            if (f) {
+                if (vhs.total >= f.until) vhs.hauntFlash = null;
+                else {
+                    b.globalCompositeOperation = f.neg ? 'difference' : 'source-over';
+                    b.globalAlpha = f.neg ? 0.7 : 0.55;
+                    vhsCover(b, vhsImgs[f.k], 0, 0, W, H, 0.5);
+                }
+            }
+            b.restore();
         }
 
         // ---------- Надписи поверх кадра (DOM) ----------
@@ -16598,6 +16728,7 @@
             ['row', 'Носитель', 'VHS · SP · 1 ч 48 мин'],
             ['h', 'Музыка'],
             ['p', '«Penumbra» · «Truth of the Legend»'],
+            ['p', '«Ossuary 6 - Air» · «Unseen Horrors» · «Gathering Darkness» · «Static Motion»'],
             ['small', 'Kevin MacLeod (incompetech.com) · CC BY 4.0'],
             ['h', 'Звуки'],
             [
@@ -16611,6 +16742,10 @@
             ['p', '«Mono» — Nori Hui · CC BY 3.0'],
             ['p', '«Pripyat School» — Jorge Franganillo · CC BY 2.0'],
             ['p', '«Person in Creepy Halloween Mask» — Gerardo Manzano · Pexels'],
+            [
+                'p',
+                'Жуткие кадры кассет I–IV: Tiffany Bailey, Dejan Krsmanovic, Capt\' Gorgeous, Shixart1985, John Hoey, Trougnouf (Benoit Brummer) · CC BY 2.0 / 4.0; Dargeman, San Dta · CC0; Vaughan, F R · общественное достояние',
+            ],
             ['small', 'Wikimedia Commons / Pexels · кадры тонированы и обрезаны'],
             ['gap'],
             ['p', 'Ни один Санжи не пострадал. Наверное.'],
