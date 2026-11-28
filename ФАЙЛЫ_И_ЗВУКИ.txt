@@ -107,7 +107,7 @@
        Другое имя файла — поменяй его в index.html в строке <audio id="snd-vhs-p5song" ...>.
 
 5) КАССЕТЫ I–IV: ЖУТКИЕ ФОТО И МУЗЫКА (добавлено 28.11.2026)
-   Музыка (Kevin MacLeod, incompetech.com, CC BY 4.0) — играет тихо под атmosферой:
+   Музыка (Kevin MacLeod, incompetech.com, CC BY 4.0) — играет тихо под атмосферой:
    • vhs_score1.mp3 — Часть I: «Ossuary 6 - Air».
    • vhs_score2.mp3 — Часть II: «Unseen Horrors».
    • vhs_score3.mp3 — Часть III: «Gathering Darkness».
