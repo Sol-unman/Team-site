@@ -23346,12 +23346,12 @@
             {
                 part: 5,
                 date: '15.08',
-                title: '???',
+                title: 'Зритель',
                 place: 'Подвал',
                 x: 935,
                 y: 390,
-                locked: true,
-                desc: 'Дверь в подвал заперта. Оттуда кто-то смотрит. Самая страшная кассета — скоро.',
+                start: 'part5',
+                desc: 'Битва «Все против двоих»: Тимур и Ваня против Санжи, Арсалана и Артёма. Продержись 1:36.',
             },
         ];
         const SCHOOL_KEY = 'vhsTapeProgress';
@@ -23367,7 +23367,7 @@
         function schoolMapRecord() {
             if (!vhs || vhs.early) return;
             const part = vhs.part || 1;
-            const lost = (part === 3 && vhs.p3Failed) || (part === 4 && vhs.p4Failed);
+            const lost = (part === 3 && vhs.p3Failed) || (part === 4 && vhs.p4Failed) || (part === 5 && vhs.p5Lost);
             const p = schoolProgress();
             p[part] = !lost || p[part] === 'clean' ? 'clean' : 'seen';
             try {
