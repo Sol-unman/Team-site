@@ -15014,6 +15014,7 @@
             g.drawImage(src, 0, 0);
             if (extras) extras(g, iw, ih, s);
             g.setTransform(1, 0, 0, 1, 0, 0);
+            if (vhs.shots) vhs.shots.push({ src, m }); // для пасхалок: где этот фон на экране
             return m;
         }
         // На телефоне (портрет) кадр и так обрезан по ширине — приближаем вдвое мягче
@@ -16263,8 +16264,10 @@
             b.setTransform(1, 0, 0, 1, 0, 0);
             b.globalAlpha = 1;
             b.globalCompositeOperation = 'source-over';
+            vhs.shots = [];
             sc.draw(vhs.t);
             vhsHaunt();
+            vhsEggs();
             const fx = vhsFxReset(vhs.fx);
             if (sc.fx) sc.fx(vhs.t, fx);
             vhsApplyBursts(fx);
@@ -16339,6 +16342,387 @@
                 }
             }
             b.restore();
+        }
+
+        // ---------- Пасхалки кассет I–IV ----------
+        // Спрятаны в обычных сценах, сюжет не меняют. Найти — присмотреться и нажать (палец или мышь).
+        // Картинки свои (сгенерированы для игры), качаются не при запуске кассеты, а через 3 секунды —
+        // и только для той части, что идёт. Выборы, испытания и кнопки они не перекрывают:
+        // пасхалок нет в интерактивных сценах, а нажатия на кнопки до них не доходят.
+        const VHS_EGG_IMAGES = {
+            monster: 'vhs_egg_monster.jpg',
+            face: 'vhs_egg_face.jpg',
+            hand: 'vhs_egg_hand.jpg',
+            crawler: 'vhs_egg_crawler.jpg',
+        };
+        // Глаза на картинках (доли ширины и высоты)
+        const VHS_EGG_EYES = {
+            monster: [[0.372, 0.0625], [0.448, 0.045]],
+            crawler: [[0.554, 0.885], [0.6, 0.849]],
+            face: [[0.35, 0.227], [0.622, 0.153]],
+        };
+        const vhsEggImgs = {};
+        function vhsEggImg(k) {
+            let img = vhsEggImgs[k];
+            if (!img) {
+                img = vhsEggImgs[k] = new Image();
+                img.decoding = 'async';
+                img.src = VHS_EGG_IMAGES[k];
+            }
+            return vhsImgOk(img) ? img : null;
+        }
+        // Пасхалка: сцена, часть, когда видна (on), фон, к которому привязана (art: x, y — точка в долях картинки,
+        // w — ширина в долях картинки), картинка, что делает при нажатии (tap) и сколько длится реакция (react)
+        const VHS_EGGS = [
+            {
+                // I. Коридор: в самом конце, в темноте, стоит и смотрит. Нажмёшь — бросается к экрану
+                id: 'p1_corridor',
+                part: 1,
+                scene: 'hall',
+                art: 'hall',
+                img: 'monster',
+                x: 0.6,
+                y: 0.565,
+                h: 0.17,
+                on: (t) => t < 11.4 || (t > 15.9 && t < 23.4),
+                react: 1.25,
+                tap: 'lunge',
+            },
+            {
+                // I. Кабинет 108: под дальней партой кто-то сидит — видны только глаза. Нажмёшь — зажмурится
+                id: 'p1_desk',
+                part: 1,
+                scene: 'class',
+                art: 'klass',
+                eyes: [[0.578, 0.645], [0.597, 0.643]],
+                on: (t) => t > 0.6 && t < 4.9,
+                react: 1.2,
+                tap: 'blink',
+            },
+            {
+                // II. Коридор: из дальнего дверного проёма за косяк держится длинная рука. Нажмёшь — отдёрнет
+                id: 'p2_hand',
+                part: 2,
+                scene: 'p2_hall',
+                art: 'hall',
+                img: 'hand',
+                x: 0.572,
+                y: 0.405,
+                h: 0.075,
+                on: (t) => (t > 3.6 && t < 13.1) || (t > 17.6 && t < 23.6),
+                react: 0.6,
+                tap: 'snatch',
+            },
+            {
+                // II. Кабинет 108: камера Санжи на полу. Нажмёшь на неё — увидишь, что она сняла последним
+                id: 'p2_camcorder',
+                part: 2,
+                scene: 'p2_class',
+                art: 'klass',
+                box: [0.63, 0.84, 0.075, 0.034],
+                on: (t) => t < 4.7,
+                react: 1.4,
+                tap: 'playback',
+            },
+            {
+                // III. Длинный коридор: по потолку, далеко впереди, ползёт что-то. Нажмёшь — уползёт в темноту
+                id: 'p3_ceiling',
+                part: 3,
+                scene: 'p3_arrival',
+                art: 'hall',
+                img: 'crawler',
+                x: 0.47,
+                y: 0.33,
+                h: 0.06,
+                on: (t) => t > 3.7 && t < 9.3,
+                react: 0.9,
+                tap: 'crawl',
+            },
+            {
+                // IV. Титр «СВЕРХЗВУК»: в помехах проступает лицо. Нажмёшь — откроет глаза
+                id: 'p4_static',
+                part: 4,
+                scene: 'p4_tape',
+                screen: true,
+                on: (t) => t > 3.2 && t < 6.3,
+                react: 0.9,
+                tap: 'stare',
+            },
+            {
+                // IV. Фог сбит и лежит, а в конце синего коридора снова стоит тот, из первого коридора. Нажмёшь — исчезнет
+                id: 'p4_return',
+                part: 4,
+                scene: 'p4_runover',
+                art: 'hall',
+                img: 'monster',
+                x: 0.487,
+                y: 0.566,
+                h: 0.13,
+                on: (t) => t > 1.0,
+                react: 0.5,
+                tap: 'vanish',
+            },
+        ];
+        function vhsEggLoad() {
+            const want = new Set();
+            VHS_EGGS.forEach((e) => {
+                if (e.part !== vhs.part) return;
+                if (e.img) want.add(e.img);
+                if (e.tap === 'lunge' || e.tap === 'playback' || e.tap === 'stare') want.add(e.tap === 'playback' ? 'monster' : 'face');
+            });
+            want.forEach((k) => vhsEggImg(k));
+        }
+        // Где фон пасхалки на экране: матрица картинка → экран из последнего кадра этой сцены
+        function vhsEggShot(e) {
+            const art = vhsGetArt(e.art);
+            if (!art) return null;
+            const s = (vhs.shots || []).find((x) => x.src === art);
+            return s || null;
+        }
+        // Рисуется после кадра сцены, до помех плёнки: пасхалка — часть записи
+        function vhsEggs() {
+            vhs.eggHit = null;
+            if (!(vhs.part >= 1 && vhs.part <= 4)) return;
+            if (!vhs.eggLoaded && vhs.total > 3) {
+                vhs.eggLoaded = true;
+                vhsEggLoad();
+            }
+            if (!vhs.eggDone) vhs.eggDone = {};
+            const r = vhs.egg && vhs.egg.scene === vhs.scene ? vhs.egg : null;
+            if (vhs.egg && !r) vhs.egg = null;
+            const e = r ? r.e : VHS_EGGS.find((x) => x.scene === vhs.scene && !vhs.eggDone[x.id] && x.on(vhs.t));
+            if (!e) return;
+            const b = vhs.b;
+            b.save();
+            try {
+                const k = r ? vhsClamp((vhs.total - r.t0) / e.react) : 0;
+                if (r && k >= 1) {
+                    vhs.egg = null;
+                    return;
+                }
+                const box = vhsEggDraw(e, r ? k : -1);
+                if (!r && box) vhs.eggHit = { e, box };
+            } finally {
+                b.restore();
+                b.globalAlpha = 1;
+                b.globalCompositeOperation = 'source-over';
+                b.setTransform(1, 0, 0, 1, 0, 0);
+            }
+        }
+        // k = -1 — пасхалка просто стоит; 0…1 — реакция на нажатие. Возвращает область нажатия (точки холста)
+        function vhsEggDraw(e, k) {
+            const { b, W, H } = vhs;
+            const t = vhs.t;
+            if (e.screen) return vhsEggStatic(e, k);
+            const shot = vhsEggShot(e);
+            if (!shot) return null;
+            const m = shot.m,
+                iw = shot.src.width,
+                ih = shot.src.height;
+            const sc = Math.hypot(m[0], m[1]);
+            if (e.eyes) {
+                // глаза под партой: медленно моргают; при нажатии зажмуриваются
+                const open = k < 0 ? (Math.sin(t * 1.7) > -0.93 ? 1 : 0.1) : Math.max(0, 1 - k * 6);
+                const pts = e.eyes.map(([x, y]) => [x * iw, y * ih]);
+                // темнота под партой, из неё смотрят два глаза
+                const [cx, cy] = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2];
+                const gap = pts[1][0] - pts[0][0];
+                const b = vhs.b;
+                b.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+                const shade = b.createRadialGradient(cx, cy, 0, cx, cy, gap * 2.2);
+                shade.addColorStop(0, 'rgba(0,0,0,0.85)');
+                shade.addColorStop(1, 'rgba(0,0,0,0)');
+                b.fillStyle = shade;
+                b.fillRect(cx - gap * 2.2, cy - gap * 2.2, gap * 4.4, gap * 4.4);
+                b.setTransform(1, 0, 0, 1, 0, 0);
+                vhsEyes(m, pts, gap * 0.11, 0.85 * open, '230,240,215');
+                return vhsEggBox(m, pts, 26 / sc);
+            }
+            if (e.box) {
+                const [cx, cy, bw, bh] = e.box;
+                if (k >= 0) vhsEggPlayback(k);
+                return vhsEggBox(m, [[(cx - bw / 2) * iw, (cy - bh) * ih], [(cx + bw / 2) * iw, (cy + bh) * ih]], 0);
+            }
+            const img = vhsEggImg(e.img);
+            if (!img) return null;
+            const h = e.h * ih,
+                w = (h * img.naturalWidth) / img.naturalHeight;
+            let x = e.x * iw,
+                y = e.y * ih,
+                a = 1,
+                zoom = 1;
+            if (e.tap === 'lunge') {
+                // стоит неподвижно, только голова чуть клонится; глаза ловят свет
+                a = 0.42;
+                if (k >= 0) return vhsEggLunge(e, k, m, x, y, w, h);
+            } else if (e.tap === 'snatch') {
+                a = 0.72;
+                x += Math.sin(t * 2.3) * w * 0.02;
+                if (k >= 0) {
+                    x += vhsEase(k * (vhs.calm ? 1 : 2.5)) * w * 0.9;
+                    a *= 1 - vhsClamp(k * 1.5);
+                }
+            } else if (e.tap === 'crawl') {
+                a = 0.6;
+                x += Math.sin(t * 0.6) * w * 0.25;
+                if (k >= 0) {
+                    // убегает по потолку вглубь коридора, к самой дальней точке
+                    const p = vhsEase(vhsClamp(k * (vhs.calm ? 1 : 2.2)));
+                    x = vhsLerp(x, 0.5 * iw, p);
+                    y = vhsLerp(y, 0.45 * ih, p);
+                    zoom = 1 - p * 0.85;
+                    a *= 1 - vhsSeg(p, 0.7, 1);
+                }
+            } else if (e.tap === 'vanish') {
+                a = 0.55;
+                if (k >= 0) a *= Math.random() < 0.5 ? 1 - k : 0;
+            }
+            b.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+            b.globalCompositeOperation = 'lighten';
+            b.globalAlpha = a;
+            const dw = w * zoom,
+                dh = h * zoom;
+            const ox = x - dw / 2,
+                oy = e.tap === 'lunge' || e.tap === 'vanish' ? y - dh : y - dh / 2;
+            b.drawImage(vhsEggImgs[e.img], ox, oy, dw, dh);
+            b.setTransform(1, 0, 0, 1, 0, 0);
+            b.globalCompositeOperation = 'source-over';
+            const eyes = VHS_EGG_EYES[e.img];
+            if (eyes && a > 0.05) {
+                const glint = e.tap === 'lunge' ? 0.55 + 0.25 * Math.sin(t * 2.1) : 0.5;
+                vhsEyes(m, eyes.map(([ex, ey]) => [ox + ex * dw, oy + ey * dh]), Math.max(0.7, dh * 0.006), glint * a, '235,240,220');
+            }
+            return vhsEggBox(m, [[ox, oy], [ox + dw, oy + dh]], 14 / sc);
+        }
+        // Прямоугольник на экране вокруг точек картинки (+ запас pad в точках картинки)
+        function vhsEggBox(m, pts, pad) {
+            const corners = [];
+            pts.forEach(([x, y]) => {
+                corners.push(vhsPt(m, x - pad, y - pad), vhsPt(m, x + pad, y + pad), vhsPt(m, x - pad, y + pad), vhsPt(m, x + pad, y - pad));
+            });
+            const xs = corners.map((p) => p[0]),
+                ys = corners.map((p) => p[1]);
+            return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        }
+        // Бросок к экрану: лицо летит из конца коридора и заполняет кадр
+        function vhsEggLunge(e, k, m, x, y, w, h) {
+            const { b, W, H } = vhs;
+            const face = vhsEggImg('face');
+            if (vhs.calm || !face) {
+                // спокойный режим: уходит назад в темноту, без крика и вспышек
+                const img = vhsEggImg('monster');
+                if (!img) return null;
+                b.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+                b.globalCompositeOperation = 'lighten';
+                b.globalAlpha = 0.42 * (1 - vhsEase(k));
+                const z = 1 - 0.3 * k;
+                b.drawImage(img, x - (w * z) / 2, y - h * z, w * z, h * z);
+                return null;
+            }
+            const [sx, sy] = vhsPt(m, x, y - h * 0.9);
+            const p = vhsEase(vhsClamp(k / 0.42));
+            const S = Math.max(W, H);
+            const size = vhsLerp(h * Math.hypot(m[0], m[1]) * 0.3, S * 1.35, p * p);
+            const cx = vhsLerp(sx, W * 0.5, p) + (p >= 1 ? (Math.random() - 0.5) * W * 0.04 : 0);
+            const cy = vhsLerp(sy, H * 0.45, p) + (p >= 1 ? (Math.random() - 0.5) * H * 0.03 : 0);
+            if (k > 0.85) {
+                vhsFill('#000');
+                return null;
+            }
+            b.globalCompositeOperation = 'source-over';
+            b.globalAlpha = 1;
+            if (p > 0.6) vhsFill('#000');
+            b.drawImage(face, cx - size / 2, cy - size / 2, size, size);
+            vhsEyes(VHS_ID, VHS_EGG_EYES.face.map(([ex, ey]) => [cx - size / 2 + ex * size, cy - size / 2 + ey * size]), size * 0.008, 0.9, '255,250,235');
+            return null;
+        }
+        // Что камера Санжи сняла последним: снизу, с пола — он стоит над ней и смотрит
+        function vhsEggPlayback(k) {
+            const { b, W, H } = vhs;
+            const img = vhsEggImg('monster');
+            const a = vhs.calm ? Math.sin(Math.PI * k) * 0.55 : k < 0.08 || k > 0.92 ? 0 : 1;
+            if (!img || a <= 0) return;
+            b.setTransform(1, 0, 0, 1, 0, 0);
+            b.globalCompositeOperation = 'source-over';
+            b.globalAlpha = a;
+            b.fillStyle = '#020403';
+            b.fillRect(0, 0, W, H);
+            // снизу вверх: ноги огромные у края кадра, голова далеко вверху и смотрит в камеру
+            const h = H * 1.25,
+                w = (h * img.naturalWidth) / img.naturalHeight;
+            b.save();
+            b.translate(W * 0.5, H * 1.05);
+            b.rotate(Math.sin(vhs.t * 9) * 0.01 + 0.06);
+            b.scale(1.6, 1);
+            b.drawImage(img, -w / 2, -h, w, h);
+            b.restore();
+            b.globalAlpha = a * 0.6;
+            vhsBurnText('● 12.08  03:17', 0.08, 0.035, '#e8e8e8', a * 0.8);
+        }
+        // Лицо в помехах титра: еле видно; при нажатии проступает и открывает глаза
+        function vhsEggStatic(e, k) {
+            const { b, W, H } = vhs;
+            const face = vhsEggImg('face');
+            if (!face) return null;
+            const size = Math.min(W, H) * 0.95;
+            const cx = W * 0.5,
+                cy = H * 0.66;
+            const fade = vhsSeg(vhs.t, 3.2, 4.2) * (1 - vhsSeg(vhs.t, 5.6, 6.3));
+            let a = 0.24 * fade * (0.8 + 0.2 * Math.sin(vhs.t * 17));
+            if (k >= 0) a = vhs.calm ? 0.11 + 0.1 * Math.sin(Math.PI * k) : 0.2 + 0.45 * Math.sin(Math.PI * k);
+            b.globalCompositeOperation = 'lighten';
+            b.globalAlpha = a;
+            b.drawImage(face, cx - size / 2, cy - size / 2, size, size);
+            b.globalCompositeOperation = 'source-over';
+            b.globalAlpha = 1;
+            if (k >= 0)
+                vhsEyes(VHS_ID, VHS_EGG_EYES.face.map(([ex, ey]) => [cx - size / 2 + ex * size, cy - size / 2 + ey * size]), size * 0.012, Math.sin(Math.PI * k) * (vhs.calm ? 0.4 : 0.9), '255,40,28');
+            return [cx - size * 0.3, cy - size * 0.4, cx + size * 0.3, cy + size * 0.4];
+        }
+        // Нажатие: попал ли палец в пасхалку (координаты экрана → точки холста, с запасом под палец)
+        function vhsEggTap(e) {
+            const hit = vhs && vhs.eggHit;
+            if (!hit || vhs.egg) return false;
+            const rect = vhs.canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return false;
+            const x = ((e.clientX - rect.left) / rect.width) * vhs.W,
+                y = ((e.clientY - rect.top) / rect.height) * vhs.H;
+            const pad = (24 / rect.width) * vhs.W; // палец: не меньше ~48 css-пикселей
+            const [x0, y0, x1, y1] = hit.box;
+            if (x < x0 - pad || x > x1 + pad || y < y0 - pad || y > y1 + pad) return false;
+            vhsEggFire(hit.e);
+            return true;
+        }
+        function vhsEggFire(e) {
+            vhs.eggDone[e.id] = true;
+            vhs.egg = { e, scene: vhs.scene, t0: vhs.total };
+            vhs.eggFound = (vhs.eggFound || []).concat(e.id);
+            const calm = vhs.calm;
+            const quiet = (name, vol) => {
+                vhsPlay(name, vol);
+                vhs.hauntFlash = null; // своя реакция — без случайного кадра-вспышки
+            };
+            if (e.tap === 'lunge') {
+                if (calm) quiet('whisper', 0.35);
+                else {
+                    quiet('scream', 1);
+                    vhsLater(0.05, () => vhsBurst('shake', 0.9, 1));
+                    vhsBurst('glitch', 1.2, 0.9);
+                    vhsLater(1.0, () => vhsBurst('static', 0.5, 1));
+                }
+            } else if (e.tap === 'blink') quiet('whisper', calm ? 0.3 : 0.6);
+            else if (e.tap === 'snatch') {
+                if (!calm) quiet('hit', 0.45);
+            } else if (e.tap === 'playback') {
+                if (!calm) {
+                    vhsBurst('static', 0.25, 0.9);
+                    vhsLater(1.25, () => vhsBurst('static', 0.3, 0.9));
+                    quiet('hit', 0.35);
+                }
+            } else if (e.tap === 'crawl') {
+                vhsSynStart('growl', calm ? 0.15 : 0.4, '', 0.9);
+            } else if (e.tap === 'stare') quiet('whisper', calm ? 0.3 : 0.7);
+            else if (e.tap === 'vanish') vhsBurst('static', 0.35, calm ? 0.4 : 0.8);
         }
 
         // ---------- Надписи поверх кадра (DOM) ----------
@@ -17707,8 +18091,12 @@
             }
         }
         function vhsOnPointer(e) {
-            if (!vhs || vhs.scene !== 'flash' || (e.button && e.button !== 0)) return;
+            if (!vhs || (e.button && e.button !== 0)) return;
             if (e.target instanceof Element && e.target.closest('button, a, .vhs__ctrl, .vhs-end')) return;
+            if (vhs.scene !== 'flash') {
+                vhsEggTap(e); // пасхалки кассет I–IV
+                return;
+            }
             vhsFlash();
         }
         function vhsOnEsc() {

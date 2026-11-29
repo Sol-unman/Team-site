@@ -121,3 +121,14 @@
 | `vhs_haunt_forest.jpg` | III | [Moody, foggy black forest - Flickr - Tannenschleicher.jpg](https://commons.wikimedia.org/wiki/File:Moody,_foggy_black_forest_-_Flickr_-_Tannenschleicher.jpg) | F R (Flickr: Tannenschleicher) | Общественное достояние |
 | `vhs_haunt_gallery.jpg` | IV (и фон титра IV) | [Préventorium pour enfants de Dolhain (DSCF6408).jpg](https://commons.wikimedia.org/wiki/File:Pr%C3%A9ventorium_pour_enfants_de_Dolhain_(DSCF6408).jpg) | Trougnouf (Benoit Brummer) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `vhs_haunt_doors.jpg` | II, IV | [Corridors of Power - 47072813421.jpg](https://commons.wikimedia.org/wiki/File:Corridors_of_Power_-_47072813421.jpg) | Capt' Gorgeous | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
+## Кассеты I–IV: пасхалки
+
+Картинки пасхалок нарисованы для этой игры генератором изображений (свои, не взяты из других игр или фильмов; персонажей чужих игр и фильмов нет). Файлы маленькие и качаются только во время кассеты, через 3 секунды после её начала.
+
+| Файл | Где |
+|---|---|
+| `vhs_egg_monster.jpg` | I — в конце коридора; IV — в конце синего коридора; II — «запись» камеры Санжи |
+| `vhs_egg_face.jpg` | I — бросок к экрану; IV — лицо в помехах титра |
+| `vhs_egg_hand.jpg` | II — рука за косяком в коридоре |
+| `vhs_egg_crawler.jpg` | III — на потолке длинного коридора |
