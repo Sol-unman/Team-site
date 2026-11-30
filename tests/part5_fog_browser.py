@@ -152,6 +152,7 @@ async def main():
         # Без fog_song.mp3 и fog_song.js — своя тема, бой 140 с
         tmp = tempfile.mkdtemp()
         shutil.copy(pathlib.Path(__file__).resolve().parents[1] / 'index.html', tmp)
+        await pg.close()  # вторая вкладка с играющей первой грузится медленно
         pg2 = await ctx.new_page()
         pg2.on('pageerror', lambda e: errors.append(str(e)))
         await pg2.goto(pathlib.Path(tmp, 'index.html').as_uri(), wait_until='load')
