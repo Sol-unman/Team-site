@@ -21693,6 +21693,7 @@
                 next: () => ((vhs.p5Freed || 0) >= 1 ? 'p5_fogrise' : 'p5_end'),
                 osd: 'cam',
                 enter() {
+                    if ((vhs.p5Freed || 0) >= 1) vhs6SongPrep(); // песню боя с Фогом — заранее
                     vhsBeds({ drone: 0.16 }, 1500);
                     vhsBurst('white', 0.6, vhs.calm ? 0.3 : 0.8);
                     vhsStop('p5song', 9000);
@@ -23013,9 +23014,10 @@
         // =====================================================================
         //  Часть V · ФИНАЛ: бой с Фогом — «Точка невозврата»
         //  После «Все против двоих»: если освобождена хотя бы одна душа, Фог выходит сам.
-        //  ПЕСНЯ: положи трек рядом с index.html под именем fog_song.mp3 (строка <audio id="snd-vhs-fogsong">).
-        //  Под «точку невозврата» лучше всего ложится «Black Knife» (Toby Fox, DELTARUNE Chapters 3+4).
-        //  Бой длится столько же, сколько песня (90–240 с). Нет файла — играет своя тема в ля-бемоль миноре, 140 с.
+        //  ПЕСНЯ: «Black Knife» (Toby Fox, DELTARUNE) уже лежит рядом — fog_song.js (mp3 в base64, грузится только перед боем).
+        //  Свой трек — положи fog_song.mp3 рядом с index.html: он главнее fog_song.js (строка <audio id="snd-vhs-fogsong">).
+        //  Бой длится столько же, сколько песня (90–240 с). Нет ни того, ни другого — своя тема в ля-бемоль миноре, 140 с.
+        //  Под Black Knife фазы сменяются вместе с частями песни, барабаны атак бьют в её такт, хор — в её тональности.
         //  Фазы по песне: I «Туман» → II «Вверх дном» → III «Перемотка» → IV «Точка невозврата» → добивание.
         //  Сильные атаки (переворот, перемотка, луч, Чёрный нож, затмение) — со своей «атакующей» музыкой поверх песни.
         // =====================================================================
@@ -23024,6 +23026,9 @@
         const VHS6_MAX = 1200; // здоровье Фога
         const VHS6_FLOOR = [0.76, 0.5, 0.24, 0]; // ниже — пролом и следующая фаза
         const VHS6_CUT = [0.2, 0.44, 0.68, 1]; // фаза кончается и по песне
+        // Разметка известных песен (узнаём по длине): темп, первая доля, начала частей II–IV, второй удар, тональность частей
+        // keys — сдвиг в полутонах от ля-бемоля: ля минор (+1) → фа минор (−3) → си-бемоль минор (+2)
+        const VHS6_SONGS = [{ name: 'Black Knife', len: 117.2, bpm: 147.5, beat0: 0.272, cuts: [26.31, 52.35, 78.38], lift: 91.4, keys: [1, 1, -3, 2] }];
         const VHS6_PHASES = [
             { name: 'I · ТУМАН', line: 'Думали, кассета кончилась? Я только начал.', cycle: ['tears', 'eyes', 'claws', 'ring', 'tears', 'claws'] },
             { name: 'II · ВВЕРХ ДНОМ', line: 'Смотрите внимательно. Теперь всё наоборот.', cycle: ['flip', 'tape', 'ring', 'claws', 'flip', 'spiral', 'eyes'] },
@@ -23048,6 +23053,100 @@
             return !!vhs && !!vhs.p5 && (vhs.scene === 'p5_battle' || vhs.scene === 'p5_fog');
         }
         const vhs6Fog = () => (vhs && vhs.p5 && vhs.p5.fog ? vhs.p5 : null);
+        // Конец фазы i: у знакомой песни — ровно на стыке её частей, иначе — доля длины песни
+        const vhs6CutAt = (f, i) => (f.prof && i < 3 ? f.prof.cuts[i] : f.L * VHS6_CUT[i]);
+        // Тональность того, что сейчас звучит в песне (0 — своя тема в ля-бемоль миноре)
+        function vhs6KeyNow() {
+            const f = vhs6Fog();
+            const p = f && f.song && f.prof;
+            return p ? p.keys[p.cuts.filter((c) => f.t >= c - 0.2).length] || 0 : 0;
+        }
+        // Сколько секунд до следующей доли песни — чтобы барабаны атак попадали в такт
+        function vhs6NextBeat(f) {
+            const a = vhsSnd('fogsong');
+            const p = f.prof;
+            if (!p || !a || a.paused) return 0;
+            const sp = 60 / p.bpm;
+            const pos = a.currentTime - p.beat0;
+            const d = Math.ceil(pos / sp) * sp - pos;
+            return d > sp - 0.03 ? 0 : d;
+        }
+        // Песня боя: сначала fog_song.mp3 рядом с index.html; его нет — fog_song.js (та же песня в base64).
+        // Через <script> — чтобы работало и с диска (file://), и на GitHub Pages. Грузится один раз, только для боя с Фогом.
+        function vhs6SongPrep() {
+            const a = vhsSnd('fogsong');
+            if (!a || a.dataset.alt) return;
+            const alt = () => {
+                if (a.dataset.alt) return;
+                const use = () => {
+                    const d = window.VHS_FOG_SONG;
+                    if (!d || a.dataset.alt) return;
+                    a.dataset.alt = '1';
+                    try {
+                        const bin = atob(d.slice(d.indexOf(',') + 1));
+                        const u8 = new Uint8Array(bin.length);
+                        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                        a.src = URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' }));
+                    } catch (e) {
+                        a.src = d;
+                    }
+                    window.VHS_FOG_SONG = '';
+                    a.preload = 'auto';
+                    a.load();
+                };
+                if (window.VHS_FOG_SONG) return use();
+                if (vhs6SongPrep.s) return;
+                const sc = (vhs6SongPrep.s = document.createElement('script'));
+                sc.src = 'fog_song.js';
+                sc.onload = use;
+                sc.onerror = () => (vhs6SongPrep.failed = true);
+                document.head.appendChild(sc);
+            };
+            if (vhsSndBroken(a)) return alt();
+            if (vhsSndKnown(a)) return;
+            a.addEventListener('error', alt, { once: true });
+            if (a.networkState === 0 || a.preload === 'none') {
+                a.preload = 'auto';
+                a.load();
+            }
+        }
+        // 'ready' — песня есть, 'wait' — ещё грузится, 'none' — песни нет, играет своя тема
+        function vhs6SongState() {
+            const a = vhsSnd('fogsong');
+            if (!a) return 'none';
+            if (vhsSndKnown(a)) return 'ready';
+            // после load() networkState на миг = NO_SOURCE — это ещё не «файла нет»
+            if (a.dataset.alt) return a.error ? 'none' : 'wait';
+            return vhsSndBroken(a) && vhs6SongPrep.failed ? 'none' : 'wait';
+        }
+        // Время боя идёт по песне: телефон тормозит или вкладку свернули — фазы всё равно меняются на стыках частей
+        function vhs6SongSync(f) {
+            if (!f.song || f.songWait || !f.lenFixed) return;
+            const a = vhsSnd('fogsong');
+            if (!a || a.paused || a.ended || a.readyState < 2) return;
+            const d = a.currentTime - f.t;
+            if (Math.abs(d) < 0.3) return;
+            if (d < 0 && !f.seekTried) {
+                f.seekTried = true;
+                try {
+                    a.currentTime = f.t;
+                } catch (e) {
+                    /* не перематывается — тогда бой догонит песню */
+                }
+                return;
+            }
+            f.t = a.currentTime;
+        }
+        // Второй удар песни (Black Knife, 1:31) — Фог давит ещё сильнее
+        function vhs6Lift(f) {
+            vhsSynStart('f6boom', 0.8);
+            vhsSynStart('f6choir', 0.45);
+            vhsBurst('white', 0.35, vhs.calm ? 0.15 : 0.6);
+            vhsBurst('shake', 0.6, 0.7);
+            vhsBig('НЕТ ПУТИ НАЗАД', 1.6);
+            f.fxChroma = 2;
+            f.boss.wait = Math.min(f.boss.wait, 0.4);
+        }
         function vhs6FreedIds() {
             if (vhs.p5FreedIds && vhs.p5FreedIds.length) return vhs.p5FreedIds.slice();
             if (vhs6Resume && vhs6Resume.freed && vhs6Resume.freed.length) return vhs6Resume.freed.slice();
@@ -23123,10 +23222,13 @@
                 ghosts: VHS5_DEAD.map((d, i) => ({ d, i, x: AW / 2, y: AH * 0.8, on: ids.includes(d.id), freed: true, a: 0, hurt: 0, rage: 0, hp: 1, max: 1, cd: 5 + i * 2.6 })).filter((g) => g.on),
             };
             vhs.p5 = f;
-            const a = vhsSnd('fogsong');
-            f.song = !!a && !vhsSndBroken(a);
+            vhs6SongPrep();
+            const st = vhs6SongState();
+            f.song = st !== 'none';
+            f.songWait = st === 'wait';
+            f.t0 = f.t;
             if (f.song) {
-                vhsPlay('fogsong', 0.9, { from: f.t });
+                if (!f.songWait) vhsPlay('fogsong', 0.9, { from: f.t });
                 vhsBeds({ drone: 0.05 }, 600);
             } else {
                 vhsBeds({ drone: 0.08 }, 600);
@@ -23147,6 +23249,16 @@
         function vhs6FixLen(f) {
             if (f.lenFixed) return;
             const a = vhsSnd('fogsong');
+            if (f.songWait) {
+                const st = vhs6SongState();
+                if (st === 'ready') {
+                    f.songWait = false;
+                    vhsPlay('fogsong', 0.9, { from: f.t });
+                } else if (st === 'none' || f.t - f.t0 > 6) {
+                    f.songWait = false;
+                    f.song = false;
+                } else return;
+            }
             if (!f.song || !a || vhsSndBroken(a)) {
                 if (f.song || !f.music) {
                     f.song = false;
@@ -23159,6 +23271,7 @@
             if (a.readyState >= 1 && isFinite(a.duration) && a.duration > 5) {
                 f.L = vhsClamp(a.duration, VHS6_LEN.min, VHS6_LEN.max);
                 f.lenFixed = true;
+                f.prof = VHS6_SONGS.find((p) => Math.abs(a.duration - p.len) < 1.5) || null;
             }
         }
         function vhs6Phase(i) {
@@ -23408,7 +23521,9 @@
         }
         function vhs6Hype(f) {
             f.hype = 4.2;
-            vhsSynStart('f6hype', vhs.calm ? 0.3 : 0.55);
+            // Под песней — только ударные в её такт и тональности (медь своей темы с песней спорит)
+            const o = f.song && !f.songWait ? { drums: true, bpm: f.prof ? f.prof.bpm : VHS6_BPM, delay: vhs6NextBeat(f), shift: vhs6KeyNow() } : null;
+            vhsSynStart('f6hype', vhs.calm ? 0.3 : 0.55, '', o);
             if (f.song) vhsFade('fogsong', 0.55, 250);
         }
         function vhs6HypeEnd(f) {
@@ -23507,6 +23622,11 @@
             vhs6FixLen(f);
             f.t += dt;
             f.st += dt;
+            vhs6SongSync(f);
+            if (f.prof && f.prof.lift && !f.lifted && f.t >= f.prof.lift) {
+                f.lifted = true;
+                if (f.stage === 'fight' && f.phase === 3) vhs6Lift(f);
+            }
             const { AW, AH } = vhs5Dims();
             const B = f.boss;
             vhs6View(f, dt);
@@ -23533,7 +23653,7 @@
             } else if (f.stage === 'fight') {
                 if (f.phase < 3) {
                     if (B.hp <= VHS6_FLOOR[f.phase] * VHS6_MAX + 0.5) vhs6Break(f);
-                    else if (f.t >= f.L * VHS6_CUT[f.phase]) vhs6Phase(f.phase + 1);
+                    else if (f.t >= vhs6CutAt(f, f.phase)) vhs6Phase(f.phase + 1);
                 } else if (B.hp <= 0.5 || f.t >= f.L) vhs6Finale(f);
             } else if (f.stage === 'break') {
                 if (f.st >= 2.4) vhs6Phase(f.phase + 1);
@@ -23658,7 +23778,7 @@
             }
         }
         function vhs6K(f) {
-            return vhsSeg(f.t, f.phaseT0, Math.max(f.phaseT0 + 1, f.L * VHS6_CUT[f.phase]));
+            return vhsSeg(f.t, f.phaseT0, Math.max(f.phaseT0 + 1, vhs6CutAt(f, f.phase)));
         }
         function vhs6BossAct(f, B, dt, AW, AH) {
             if (!B.cur) {
@@ -24718,8 +24838,9 @@
                 g.gain.exponentialRampToValueAtTime(0.0001, end);
                 const f1 = vhsFilter(ctx, 'bandpass', 720, 4);
                 const f2 = vhsFilter(ctx, 'bandpass', 1150, 5);
+                const sh = vhs6KeyNow();
                 [44, 56, 59, 63, 68].forEach((m) => {
-                    const fr = 440 * Math.pow(2, (m - 69) / 12);
+                    const fr = 440 * Math.pow(2, (m + sh - 69) / 12);
                     [-6, 0, 7].forEach((c) => {
                         const o = vhsOsc(ctx, list, 'sawtooth', fr, t0, end);
                         o.detune.value = c;
@@ -24734,23 +24855,42 @@
                 g.connect(out);
                 return 2.85;
             },
-            f6hype(ctx, out, t0, list) {
-                const beat = 60 / VHS6_BPM;
+            f6hype(ctx, out, t0, list, opt) {
+                const op = opt || {};
+                const beat = 60 / (op.bpm || VHS6_BPM);
+                t0 += op.delay || 0;
+                const k = Math.pow(2, (op.shift || 0) / 12);
                 const g = vhsAmp(ctx, 0.9);
                 g.connect(out);
                 const chords = [[56, 59, 63], [54, 58, 61], [52, 56, 59], [51, 55, 58]];
+                if (op.drums) {
+                    // тарелка на первый удар
+                    const n = vhsNoiseSrc(ctx, list, t0, t0 + 1.2);
+                    const hp = vhsFilter(ctx, 'highpass', 5200, 0.7);
+                    const a = vhsAmp(ctx, 0);
+                    vhsEnv(a.gain, t0, 0.32, 0.003, 1.1);
+                    n.connect(hp).connect(a).connect(g);
+                }
                 for (let i = 0; i < 16; i++) {
                     const t = t0 + i * beat * 0.5;
-                    // литавры на сильные доли
+                    // литавры на сильные доли (под песней — в её тональности)
                     if (i % 2 === 0) {
-                        const o = vhsOsc(ctx, list, 'sine', 92, t, t + 0.5);
-                        o.frequency.exponentialRampToValueAtTime(48, t + 0.35);
+                        const o = vhsOsc(ctx, list, 'sine', (op.drums ? 103.8 : 92) * k, t, t + 0.5);
+                        o.frequency.exponentialRampToValueAtTime((op.drums ? 52 : 48) * k, t + 0.35);
                         const a = vhsAmp(ctx, 0);
                         vhsEnv(a.gain, t, i % 4 === 0 ? 0.9 : 0.6, 0.004, 0.42);
                         o.connect(a).connect(g);
                     }
-                    // медь: синкопы
-                    if ([0, 3, 6, 8, 11, 14].includes(i)) {
+                    // хай-хэт на слабые восьмые (только под песней)
+                    if (op.drums && i % 2 === 1) {
+                        const n = vhsNoiseSrc(ctx, list, t, t + 0.08);
+                        const hp = vhsFilter(ctx, 'highpass', 7500, 0.8);
+                        const a = vhsAmp(ctx, 0);
+                        vhsEnv(a.gain, t, 0.16, 0.001, 0.05);
+                        n.connect(hp).connect(a).connect(g);
+                    }
+                    // медь: синкопы (только своя тема)
+                    if (!op.drums && [0, 3, 6, 8, 11, 14].includes(i)) {
                         const ch = chords[Math.floor(i / 4) % 4];
                         const lp = vhsFilter(ctx, 'lowpass', 2400, 1.5);
                         lp.frequency.setValueAtTime(2600, t);
@@ -24772,7 +24912,7 @@
                         n.connect(bp).connect(a).connect(g);
                     }
                 }
-                return beat * 8 + 0.4;
+                return beat * 8 + 0.4 + (op.delay || 0);
             },
             f6music() {
                 return 0;
@@ -24786,6 +24926,7 @@
                 next: 'p5_fog',
                 osd: 'cam',
                 enter() {
+                    vhs6SongPrep();
                     vhsCardHide();
                     vhsBeds({ drone: 0.4, heart: 0.45 }, 400);
                     vhsBurst('glitch', 0.6, 1);
