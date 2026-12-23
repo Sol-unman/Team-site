@@ -211,16 +211,23 @@ public class NativeSmokeTest {
         SystemClock.sleep(1500);
         assertEquals(backgroundSong, number("vhsSnd('p5song').currentTime"), .1);
         assertEquals(backgroundClock, number("performance.now()"), 2);
-        device.executeShellCommand("am start -n " + context.getPackageName() + "/com.solunman.arhiv.MainActivity");
+        returnFromLauncher();
         waitJs("!ArhivApp.paused && !vhsSnd('p5song').paused", 5000);
         device.pressBack();
         assertTrue(device.wait(Until.hasObject(By.text("Свернуть игру?")), 5000));
         device.findObject(By.text(Pattern.compile("(?iu)Свернуть"))).click();
         waitJs("ArhivApp.paused", 5000);
-        device.executeShellCommand("am start -n " + context.getPackageName() + "/com.solunman.arhiv.MainActivity");
+        returnFromLauncher();
         waitJs("!ArhivApp.paused", 5000);
         pass("Back cancel/minimize and Home pause both audio and monotonic game clock; resume restores game");
         portrait();
+    }
+
+    private void returnFromLauncher() throws Exception {
+        // Match a launcher icon: a bare explicit `am start` creates another Activity.
+        System.out.println(device.executeShellCommand("am start -a android.intent.action.MAIN " +
+            "-c android.intent.category.LAUNCHER -f 0x10200000 -n " +
+            context.getPackageName() + "/com.solunman.arhiv.MainActivity"));
     }
 
     /** Separate instrumentation run, after the host force-stops the app process. */
