@@ -94,6 +94,18 @@ public final class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) { updatePause(); }
+            @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                // Do not let a System WebView/driver failure take down the entire app.
+                root.removeView(view);
+                web = null;
+                view.destroy();
+                new AlertDialog.Builder(MainActivity.this).setTitle("Встроенный браузер остановился")
+                    .setMessage("Обновите Android System WebView. Автоматически сохранённые открытия и рекорды останутся; незавершённый бой придётся начать заново.")
+                    .setCancelable(false)
+                    .setPositiveButton("Открыть снова", (d, w) -> recreate())
+                    .setNegativeButton("Закрыть", (d, w) -> finish()).show();
+                return true;
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onJsAlert(WebView v, String url, String message, JsResult r) {
