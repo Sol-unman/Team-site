@@ -1,0 +1,69 @@
+plugins { id 'com.android.application' }
+
+def releaseStore = providers.environmentVariable('ARHIV_KEYSTORE')
+android {
+    namespace 'com.solunman.arhiv'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.solunman.arhiv'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { buildConfig true }
+    testBuildType 'release'
+    signingConfigs {
+        release {
+            if (releaseStore.isPresent()) {
+                storeFile file(releaseStore.get())
+                storePassword System.getenv('ARHIV_STORE_PASSWORD')
+                keyAlias System.getenv('ARHIV_KEY_ALIAS') ?: 'arhiv'
+                keyPassword System.getenv('ARHIV_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            if (releaseStore.isPresent()) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/gameAssets'))
+    lint { abortOnError true; warningsAsErrors false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Exactly one game source: root/index.html and root media. The website is never rewritten.
+def prepareGameAssets = tasks.register('prepareGameAssets', Sync) {
+    from(rootProject.projectDir.parentFile) {
+        include 'index.html', '*.js', '*.jpg', '*.jpeg', '*.png', '*.webp', '*.gif',
+                '*.mp3', '*.ogg', '*.wav', '*.woff', '*.woff2'
+        eachFile {
+            if (name == 'index.html') {
+                filter { line ->
+                    (line.trim() == '<head>' ? '<head><script src="android-runtime.js"></script>' : line)
+                        .replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'vendor/supabase-2.49.8.js')
+                }
+            }
+        }
+        // index.txt is an unreferenced old copy, not a runtime asset.
+    }
+    into(layout.buildDirectory.dir('generated/gameAssets'))
+    doLast {
+        assert new File(destinationDir, 'index.html').isFile(): 'Root index.html is missing'
+        assert new File(destinationDir, 'fog_song.js').isFile(): 'Root fog_song.js is missing'
+    }
+}
+tasks.named('preBuild').configure { dependsOn prepareGameAssets }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+}
