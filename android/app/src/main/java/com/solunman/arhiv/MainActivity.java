@@ -158,8 +158,23 @@ public final class MainActivity extends Activity {
                     try {
                         JSONObject data = new JSONObject(message.getData());
                         if ("vibrate".equals(data.optString("type"))) {
-                            long ms = Math.max(0, Math.min(1000, data.optLong("ms")));
                             Vibrator vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                            org.json.JSONArray pattern = data.optJSONArray("pattern");
+                            if (vibrator != null && pattern != null) {
+                                int length = Math.min(8, pattern.length());
+                                long[] timings = new long[length + 1];
+                                long total = 0;
+                                for (int i = 0; i < length; i++) {
+                                    timings[i + 1] = Math.max(0, Math.min(500, pattern.optLong(i)));
+                                    total += timings[i + 1];
+                                }
+                                if (total == 0) vibrator.cancel();
+                                else if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createWaveform(timings, -1));
+                                else vibrator.vibrate(timings, -1);
+                                return;
+                            }
+                            long ms = Math.max(0, Math.min(1000, data.optLong("ms")));
+                            if (ms == 0 && vibrator != null) vibrator.cancel();
                             if (ms > 0 && vibrator != null && vibrator.hasVibrator()) {
                                 if (Build.VERSION.SDK_INT >= 26) vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
                                 else vibrator.vibrate(ms);
@@ -220,8 +235,9 @@ public final class MainActivity extends Activity {
         if (web == null || destroyed) return;
         boolean paused = lifecyclePaused || focusPaused || backPrompt;
         if (!paused) { web.resumeTimers(); web.onResume(); }
-        web.evaluateJavascript("window.ArhivApp && window.ArhivApp.setPaused(" + paused + ")", value -> {
-            if (!destroyed && (lifecyclePaused || focusPaused || backPrompt)) { web.onPause(); web.pauseTimers(); }
+        WebView current = web;
+        current.evaluateJavascript("window.ArhivApp && window.ArhivApp.setPaused(" + paused + ")", value -> {
+            if (!destroyed && web == current && (lifecyclePaused || focusPaused || backPrompt)) { current.onPause(); current.pauseTimers(); }
         });
     }
     @Override protected void onResume() {

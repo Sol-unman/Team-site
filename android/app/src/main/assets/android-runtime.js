@@ -86,7 +86,9 @@
         window.ArhivNative.postMessage(JSON.stringify(data)); return true;
     };
     // Native permission only; no storage permission or arbitrary JavascriptInterface.
-    navigator.vibrate = pattern => send({ type: 'vibrate', ms: Array.isArray(pattern) ? pattern[0] : pattern });
+    navigator.vibrate = pattern => send(Array.isArray(pattern)
+        ? { type: 'vibrate', pattern: pattern.slice(0, 8) }
+        : { type: 'vibrate', ms: pattern });
     document.addEventListener('click', async event => {
         const anchor = event.target.closest && event.target.closest('a[download]');
         if (!anchor || !anchor.href.startsWith('blob:') || !window.ArhivNative) return;

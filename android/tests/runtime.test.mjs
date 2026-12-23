@@ -75,5 +75,7 @@ test('detached Audio and WebAudio are paused and restored', async () => {
 test('vibration goes through the bounded native bridge; foreign origins are untouched', () => {
     const { env: e, messages } = fixture();
     assert.equal(e.navigator.vibrate(50), true); assert.equal(messages[0].ms, 50);
+    e.navigator.vibrate([300, 150, 300]);
+    assert.deepEqual(messages[1].pattern, [300, 150, 300]);
     assert.equal(fixture('https://example.com').env.ArhivApp, undefined);
 });
