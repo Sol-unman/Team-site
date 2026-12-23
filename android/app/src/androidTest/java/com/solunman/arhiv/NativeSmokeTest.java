@@ -138,7 +138,7 @@ public class NativeSmokeTest {
         pass("offline first launch, warning and archive in both orientations");
 
         tap("#card-timur");
-        waitJs("document.querySelector('#timur-overlay').offsetParent !== null", 5000);
+        waitJs("getComputedStyle(document.querySelector('#timur-overlay')).display !== 'none'", 5000);
         for (int i = 0; i < 10; i++) tap("#clicker-btn");
         waitJs("localStorage.getItem('timur_best') !== null", 5000);
         String best = js("localStorage.getItem('timur_best')").toString();
