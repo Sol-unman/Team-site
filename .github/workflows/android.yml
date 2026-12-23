@@ -73,24 +73,13 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-boot-timeout: 300
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: |
-            mkdir -p native-qa
-            adb shell wm size 720x1560
-            adb shell wm density 280
-            adb shell cmd connectivity airplane-mode enable
-            adb shell svc wifi disable
-            adb shell svc data disable
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            adb install -r android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
-            bash android/tests/run-native.sh
+          script: bash android/tests/run-native.sh
       - name: Collect native evidence even on failure
         if: always()
         run: |
           mkdir -p native-qa
-          adb logcat -d > native-qa/logcat.txt 2>&1 || true
-          adb shell dumpsys webviewupdate > native-qa/webview.txt 2>&1 || true
-          adb pull /sdcard/Download/arhiv-qa native-qa/screenshots || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
