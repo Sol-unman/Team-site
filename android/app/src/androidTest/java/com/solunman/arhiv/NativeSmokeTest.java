@@ -87,9 +87,16 @@ public class NativeSmokeTest {
             if (truth(condition)) return;
             SystemClock.sleep(100);
         }
-        fail("Timed out: " + condition + "; document=" + js("document.body.innerText.slice(-900)"));
+        shot("failure");
+        fail("Timed out: " + condition + "; state=" + js("({paused:ArhivApp.paused,hidden:document.hidden,vhs:typeof vhs==='undefined'||!vhs?null:{scene:vhs.scene,t:vhs.t,stage:vhs.p5&&vhs.p5.stage}})") +
+            "; document=" + js("document.body.innerText.slice(-900)"));
     }
     private void tapExpression(String expression) throws Exception {
+        if (device.hasObject(By.text("Process system isn't responding"))) {
+            System.out.println("PLATFORM WARNING: system_server ANR; choosing Android's Wait control");
+            device.findObject(By.text("Wait")).click();
+            device.waitForIdle();
+        }
         js("(() => {const e=" + expression + "; if(!e) throw Error('Missing control'); e.scrollIntoView({block:'center',behavior:'instant'}); return true;})()");
         SystemClock.sleep(150);
         JSONArray rect = (JSONArray) js("(() => {const r=(" + expression + ").getBoundingClientRect(); return [(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio];})()");
@@ -115,12 +122,14 @@ public class NativeSmokeTest {
         js("window.__qaRotationToken = 'same-webview'");
         device.setOrientationLeft();
         waitJs("innerWidth > innerHeight", 10000);
+        device.waitForIdle();
         assertFalse("Activity not restarted by rotation", activity.isDestroyed());
         assertEquals("same-webview", js("window.__qaRotationToken"));
     }
     private void portrait() throws Exception {
         device.setOrientationNatural();
         waitJs("innerHeight > innerWidth", 10000);
+        device.waitForIdle();
         assertFalse(activity.isDestroyed());
     }
     private void pass(String message) { System.out.println("PASS " + message); }
@@ -163,6 +172,7 @@ public class NativeSmokeTest {
         tapText("⚔️ VHS: часть V · Битва (сразу)");
         waitJs("vhs && vhs.scene === 'p5_battle' && vhs.p5 && vhs.p5.stage === 'fight'", 30000);
         waitJs("!vhsSnd('p5song').paused && vhsSnd('p5song').currentTime > .2", 10000);
+        assertFalse("WebView's own audio focus must not pause the Activity", truth("ArhivApp.paused"));
         double song = number("vhsSnd('p5song').currentTime");
         SystemClock.sleep(800);
         assertTrue("Media clock advances", number("vhsSnd('p5song').currentTime") > song + .4);

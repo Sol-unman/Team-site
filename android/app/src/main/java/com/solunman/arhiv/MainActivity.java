@@ -42,19 +42,12 @@ public final class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback customCallback;
     private byte[] pendingSave;
     private boolean lifecyclePaused = true;
-    private boolean focusPaused;
     private boolean backPrompt;
     private boolean destroyed;
-    private AudioManager audio;
-    private final AudioManager.OnAudioFocusChangeListener audioFocus = change -> {
-        focusPaused = change < 0;
-        updatePause();
-    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        audio = (AudioManager) getSystemService(AUDIO_SERVICE);
         root = new FrameLayout(this);
         root.setBackgroundColor(0xff07090d);
         web = new WebView(this);
@@ -233,16 +226,17 @@ public final class MainActivity extends Activity {
     }
     private void updatePause() {
         if (web == null || destroyed) return;
-        boolean paused = lifecyclePaused || focusPaused || backPrompt;
+        // WebView owns audio focus. A second Activity focus request loses to the
+        // WebView's own media playback and would incorrectly freeze the game.
+        boolean paused = lifecyclePaused || backPrompt;
         if (!paused) { web.resumeTimers(); web.onResume(); }
         WebView current = web;
         current.evaluateJavascript("window.ArhivApp && window.ArhivApp.setPaused(" + paused + ")", value -> {
-            if (!destroyed && web == current && (lifecyclePaused || focusPaused || backPrompt)) { current.onPause(); current.pauseTimers(); }
+            if (!destroyed && web == current && (lifecyclePaused || backPrompt)) { current.onPause(); current.pauseTimers(); }
         });
     }
     @Override protected void onResume() {
-        super.onResume(); lifecyclePaused = false; focusPaused = false;
-        audio.requestAudioFocus(audioFocus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        super.onResume(); lifecyclePaused = false;
         updatePause(); fullscreen();
     }
     @Override protected void onPause() {
@@ -274,7 +268,6 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         destroyed = true;
-        if (audio != null) audio.abandonAudioFocus(audioFocus);
         if (web != null) { web.resumeTimers(); root.removeAllViews(); web.destroy(); }
         super.onDestroy();
     }
