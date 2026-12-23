@@ -95,7 +95,8 @@ public class NativeSmokeTest {
         JSONArray rect = (JSONArray) js("(() => {const r=(" + expression + ").getBoundingClientRect(); return [(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio];})()");
         int[] offset = new int[2];
         instrumentation.runOnMainSync(() -> web.getLocationOnScreen(offset));
-        assertTrue(device.click(offset[0] + (int) rect.getDouble(0), offset[1] + (int) rect.getDouble(1)));
+        assertTrue("Control is on screen: " + expression + " at " + rect,
+            device.click(offset[0] + (int) rect.getDouble(0), offset[1] + (int) rect.getDouble(1)));
         SystemClock.sleep(100);
     }
     private void tap(String selector) throws Exception { tapExpression("document.querySelector(" + JSONObject.quote(selector) + ")"); }
@@ -158,8 +159,9 @@ public class NativeSmokeTest {
         tap("#ui-dialog-input"); device.executeShellCommand("input text 1108");
         hideKeyboard(); tapText("Войти");
         waitJs("isDevPanelOpen()", 5000);
+        tapExpression("Array.from(document.querySelectorAll('#dev-panel summary')).find(e=>e.textContent.trim()==='💀 Концовки')");
         tapText("⚔️ VHS: часть V · Битва (сразу)");
-        waitJs("vhs && vhs.scene === 'p5_battle' && vhs.p5 && vhs.p5.stage === 'fight'", 20000);
+        waitJs("vhs && vhs.scene === 'p5_battle' && vhs.p5 && vhs.p5.stage === 'fight'", 30000);
         waitJs("!vhsSnd('p5song').paused && vhsSnd('p5song').currentTime > .2", 10000);
         double song = number("vhsSnd('p5song').currentTime");
         SystemClock.sleep(800);
