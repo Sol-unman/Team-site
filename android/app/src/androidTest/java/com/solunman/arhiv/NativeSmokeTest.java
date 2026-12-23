@@ -47,6 +47,12 @@ public class NativeSmokeTest {
         instrumentation.runOnMainSync(() -> web = findWeb(activity.getWindow().getDecorView()));
         assertNotNull("WebView was created", web);
         waitJs("window.ArhivApp && document.readyState === 'complete' && typeof acceptContentWarning === 'function'", 30000);
+        // Android's first immersive-mode education panel is a real system window.
+        // Dismiss it using its own control, not by altering the game or OS settings.
+        if (device.wait(Until.hasObject(By.text("Got it")), 3000)) {
+            device.findObject(By.text("Got it")).click();
+            device.waitForIdle();
+        }
         device.executeShellCommand("mkdir -p " + OUT);
         System.out.println("WEBVIEW " + device.executeShellCommand("dumpsys webviewupdate"));
         assertFalse("Release code, not a debuggable application",
@@ -84,7 +90,7 @@ public class NativeSmokeTest {
         fail("Timed out: " + condition + "; document=" + js("document.body.innerText.slice(-900)"));
     }
     private void tapExpression(String expression) throws Exception {
-        js("(() => {const e=" + expression + "; if(!e) throw Error('Missing control'); e.scrollIntoView({block:'center'}); return true;})()");
+        js("(() => {const e=" + expression + "; if(!e) throw Error('Missing control'); e.scrollIntoView({block:'center',behavior:'instant'}); return true;})()");
         SystemClock.sleep(150);
         JSONArray rect = (JSONArray) js("(() => {const r=(" + expression + ").getBoundingClientRect(); return [(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio];})()");
         int[] offset = new int[2];
