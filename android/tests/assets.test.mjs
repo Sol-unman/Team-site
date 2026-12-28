@@ -21,3 +21,10 @@ test('generated HTML changes only the real head tag and SDK URL, not comments', 
     assert.ok(existsSync(new URL('part5_song.mp3', generated)));
     assert.equal(existsSync(new URL('index.txt', generated)), false);
 });
+
+test('APK game assets contain byte-identical committed Rust and real scene', () => {
+    for (const path of ['corridor/index.html', 'corridor/scene.js', 'corridor/scene.css', 'corridor/pkg/corridor.js', 'corridor/pkg/corridor_bg.wasm', 'corridor/scene/corridor.glb', 'corridor/scene/lightmap.png', 'corridor/scene/scene.json', 'corridor-bridge.js']) {
+        assert.deepEqual(readFileSync(new URL(path, generated)), readFileSync(new URL(path, root)), path);
+    }
+    assert.equal(existsSync(new URL('corridor/scene/READY', generated)), false);
+});

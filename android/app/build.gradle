@@ -43,9 +43,10 @@ android {
 def prepareGameAssets = tasks.register('prepareGameAssets', Sync) {
     from(rootProject.projectDir.parentFile) {
         include 'index.html', '*.js', '*.jpg', '*.jpeg', '*.png', '*.webp', '*.gif',
-                '*.mp3', '*.ogg', '*.wav', '*.woff', '*.woff2'
+                '*.mp3', '*.ogg', '*.wav', '*.woff', '*.woff2',
+                'corridor/**'
         eachFile {
-            if (name == 'index.html') {
+            if (relativePath.pathString == 'index.html') {
                 filter { line ->
                     (line.trim() == '<head>' ? '<head><script src="android-runtime.js"></script>' : line)
                         .replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'vendor/supabase-2.49.8.js')
@@ -54,10 +55,14 @@ def prepareGameAssets = tasks.register('prepareGameAssets', Sync) {
         }
         // index.txt is an unreferenced old copy, not a runtime asset.
     }
+    exclude 'corridor/scene/preview*', 'corridor/scene/READY'
     into(layout.buildDirectory.dir('generated/gameAssets'))
     doLast {
         assert new File(destinationDir, 'index.html').isFile(): 'Root index.html is missing'
         assert new File(destinationDir, 'fog_song.js').isFile(): 'Root fog_song.js is missing'
+        ['corridor/pkg/corridor_bg.wasm', 'corridor/scene/corridor.glb', 'corridor/scene/lightmap.png', 'corridor/scene/scene.json'].each {
+            assert new File(destinationDir, it).isFile(): "Missing 3D runtime asset: $it; run bash rust/build.sh"
+        }
     }
 }
 tasks.named('preBuild').configure { dependsOn prepareGameAssets }
