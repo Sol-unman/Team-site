@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e11">
+<title>Ночной коридор · Архив</title>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="Трёхмерный ночной школьный коридор. WASD — идти, мышь или палец — осмотр."></canvas>
+<header>
+ <button id="back" class="button" type="button">← В игру</button>
+ <div class="scene-name"><span>Архив · 3D-лаборатория</span><strong>Ночной коридор</strong></div>
+ <button id="help" class="button icon" aria-label="Управление" aria-expanded="false" type="button">?</button>
+</header>
+<div id="status" role="status" aria-live="polite"><span class="loading-dot"></span><h1>Открываем крыло школы</h1><p id="progress">Загрузка Rust и материалов…</p><button id="retry" class="button" type="button" hidden>Попробовать снова</button></div>
+<div id="crosshair" aria-hidden="true" hidden></div>
+<aside id="instructions" hidden>
+ <h2>Не теряйте свет</h2>
+ <p>Слева — идти. Проведите пальцем по правой части экрана, чтобы осмотреться. Кнопка фонаря включает свет и тени.</p>
+ <p>На компьютере: <b>WASD / стрелки</b> — идти, мышь — осмотр, <b>F</b> — фонарь, <b>R</b> — ко входу. Щёлкните по коридору для захвата мыши; <b>Esc</b> освобождает её.</p>
+ <button id="reset" class="button" type="button">Вернуться ко входу</button>
+ <button id="dismiss-help" class="button" type="button">Понятно</button>
+</aside>
+<footer id="controls" hidden>
+ <div id="joystick" role="group" aria-label="Движение: перетаскивайте круг"><span id="stick"></span><span class="joystick-caption">Идти</span></div>
+ <div id="hint">Слева — идти · справа — осмотр</div>
+ <button id="flashlight" class="button flashlight" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 6 0 2 5-2 3v9H5v-9L3 8Zm0 5h8M7 14h2M16 5l4-2M17 8h5M16 11l4 2"/></svg><span>Фонарь <small id="flash-state">включён</small></span></button>
+</footer>
+<script type="module" src="scene.js"></script>
+</body></html>

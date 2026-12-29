@@ -10292,6 +10292,12 @@
         </div>
 
         <div class="dev-body">
+            <details open style="--summary-color: #a9c3b1">
+                <summary>🔦 3D-лаборатория · Rust</summary>
+                <div class="dev-grid">
+                    <button type="button" id="dev-rust-corridor" class="dev-btn dev-btn--wide" onclick="openRustCorridor()">🔦 Ночной коридор — войти в 3D</button>
+                </div>
+            </details>
             <details open style="--summary-color: #ffcc00">
                 <summary>📖 Сюжетные сцены</summary>
                 <div class="dev-grid">
@@ -12745,6 +12751,8 @@
         const CALM_MODE_KEY = 'calm_mode';
         const WARNING_OK_KEY = 'content_warning_ok';
         let soundMuted = storageGet(SOUND_MUTED_KEY) === '1';
+        let corridorSpeechWasPaused = false;
+        let corridorAudioMuted = false; // Transient scene mute; never changes the saved setting.
         const soundGates = []; // GainNode перед каждым AudioContext.destination
         const playedMedia = new Set(); // все <audio>/Audio, которые хоть раз запускались
 
@@ -12760,7 +12768,7 @@
                     let gate = gates.get(target);
                     if (!gate) {
                         gate = target.context.createGain();
-                        gate.gain.value = soundMuted ? 0 : 1;
+                        gate.gain.value = (soundMuted || corridorAudioMuted) ? 0 : 1;
                         connect.call(gate, target);
                         gates.set(target, gate);
                         soundGates.push(gate);
@@ -12779,7 +12787,7 @@
                         if (!this.isConnected)
                             this.addEventListener('ended', () => playedMedia.delete(this), { once: true });
                     }
-                    this.muted = soundMuted;
+                    this.muted = soundMuted || corridorAudioMuted;
                     return play.apply(this, args);
                 };
             }
@@ -12791,19 +12799,37 @@
             soundGates.forEach((gate) => {
                 try {
                     gate.gain.cancelScheduledValues(gate.context.currentTime);
-                    gate.gain.setTargetAtTime(soundMuted ? 0 : 1, gate.context.currentTime, 0.02);
+                    gate.gain.setTargetAtTime((soundMuted || corridorAudioMuted) ? 0 : 1, gate.context.currentTime, 0.02);
                 } catch (e) {
-                    gate.gain.value = soundMuted ? 0 : 1;
+                    gate.gain.value = (soundMuted || corridorAudioMuted) ? 0 : 1;
                 }
             });
             document.querySelectorAll('audio, video').forEach((media) => playedMedia.add(media));
-            playedMedia.forEach((media) => (media.muted = soundMuted));
+            playedMedia.forEach((media) => (media.muted = soundMuted || corridorAudioMuted));
             renderMetaToggles();
             if (announce)
                 showToast(soundMuted ? 'Звук выключен. Вернуть — кнопка вверху или клавиша M' : 'Звук включён', {
                     icon: soundMuted ? '🔇' : '🔊',
                     duration: 2600,
                 });
+        }
+        // The 3D test is isolated from the game. Existing and future sounds remain silent
+        // until it closes; the user's mute setting and localStorage are untouched.
+        function setCorridorAudio(value) {
+            corridorAudioMuted = !!value;
+            const muted = soundMuted || corridorAudioMuted;
+            soundGates.forEach(({ gain, context }) => {
+                gain.cancelScheduledValues(context.currentTime);
+                gain.setValueAtTime(muted ? 0 : 1, context.currentTime);
+            });
+            document.querySelectorAll('audio, video').forEach(media => playedMedia.add(media));
+            playedMedia.forEach(media => { media.muted = muted; });
+            if (window.speechSynthesis) {
+                if (value) {
+                    corridorSpeechWasPaused = window.speechSynthesis.paused;
+                    window.speechSynthesis.pause();
+                } else if (!corridorSpeechWasPaused) window.speechSynthesis.resume();
+            }
         }
         const toggleSound = () => setSoundMuted(!soundMuted);
 
@@ -16657,7 +16683,7 @@
         }
         function vhsSpeak(text, pitch = 0.2, rate = 0.74) {
             const ss = vhsSpeech();
-            if (!ss || soundMuted) return false;
+            if (!ss || soundMuted || corridorAudioMuted) return false;
             try {
                 if (ss.speaking || ss.pending) ss.cancel();
                 if (ss.paused) ss.resume();
@@ -34838,5 +34864,6 @@
             </div>
         </div>
     </dialog>
+    <script src="corridor-bridge.js"></script>
 </body>
 </html>

@@ -7,3 +7,6 @@ keystore.properties
 *.apk
 *.aab
 __pycache__/
+
+# Rust source is built into the committed corridor/pkg for GitHub Pages.
+rust/target/

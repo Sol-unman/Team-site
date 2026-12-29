@@ -2,7 +2,7 @@
 
 Нативная Android-оболочка исходной игры «Архив: Легендарная Пятёрка».
 Это **не ссылка на сайт**: HTML, фотографии, музыка и `fog_song.js` находятся в APK.
-Сайт и его файлы в корне остаются без изменений.
+Исходник игры остаётся в корне; новая Rust/Wasm-сцена подключается лениво из DEV-панели.
 
 - Android 6.0+ (API 23); актуальный Android System WebView обязателен.
 - Пакет: `com.solunman.arhiv`, версия 1.0 (versionCode 1).
@@ -26,6 +26,7 @@
 `ANDROID_HOME` должен указывать на SDK (или задайте `sdk.dir` в `local.properties`).
 
 ```sh
+bash rust/build.sh
 cd android
 ./gradlew assembleDebug lintDebug testDebugUnitTest
 node --test tests/runtime.test.mjs
@@ -35,7 +36,9 @@ node --test tests/runtime.test.mjs
 пакетом `.debug`. WebView debugging включён **только** в ней.
 
 `prepareGameAssets` при каждой сборке берёт только `index.html`, корневые JS и медиа
-из родительской папки. Второй копии игры в git нет. Только в генерируемом HTML:
+и `corridor/**` (Wasm, GLB, световую карту и интерфейс) из родительской папки.
+Перед сборкой обновите Wasm командой `bash rust/build.sh`; подробности в `rust/README.md`.
+Второй копии игры в git нет. Только в генерируемом HTML:
 добавляется `android-runtime.js`, URL Supabase SDK заменяется на локальный файл.
 `index.txt` нигде не подключён (проверено `git grep`); это старая копия, не ресурс игры.
 
