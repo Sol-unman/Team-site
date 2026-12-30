@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e11">
+<title>Вся школа · Архив</title>
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="school/school.css">
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="Трёхмерная школа, первый этаж. WASD — идти, мышь или палец — осмотр, E — открыть дверь."></canvas>
+<header>
+ <button id="back" class="button" type="button">← В игру</button>
+ <div class="scene-name"><span>Архив · 3D-лаборатория</span><strong id="zone-name">Вся школа · 1 этаж</strong></div>
+ <button id="corridor" class="button" type="button" title="Ночной коридор (Rust)">Коридор</button>
+ <button id="map-toggle" class="button icon" aria-label="Карта школы" aria-pressed="false" type="button">🗺</button>
+ <button id="help" class="button icon" aria-label="Управление" aria-expanded="false" type="button">?</button>
+</header>
+<div id="status" role="status" aria-live="polite"><span class="loading-dot"></span><h1>Открываем школу</h1><p id="progress">Строим этаж по плану…</p><button id="retry" class="button" type="button" hidden>Попробовать снова</button></div>
+<div id="crosshair" aria-hidden="true" hidden></div>
+<canvas id="minimap" aria-label="Мини-карта первого этажа" hidden></canvas>
+<section id="map-panel" hidden aria-label="Карта школы">
+ <div class="map-head"><h2>Карта школы</h2><button id="map-close" class="button icon" aria-label="Закрыть карту" type="button">✕</button></div>
+ <p class="map-legend">● новая кассета · ✓ найдена · двери: <i class="d-open"></i> открыта <i class="d-closed"></i> закрыта <i class="d-locked"></i> заперта</p>
+ <canvas id="bigmap"></canvas>
+ <div id="cassette-list"></div>
+</section>
+<div id="prompt" role="status" aria-live="polite" hidden></div>
+<div id="toast" role="status" aria-live="assertive" hidden></div>
+<aside id="instructions" hidden>
+ <h2>Ночная школа</h2>
+ <p>Слева — идти, палец по экрану — осмотреться. Подойдите к двери: появится кнопка <b>«Открыть»</b>. Кассеты отмечены на карте 🗺.</p>
+ <p>На компьютере: <b>WASD / стрелки</b> — идти, <b>Shift</b> — быстрее, мышь — осмотр, <b>E</b> или щелчок — дверь, <b>F</b> — фонарь, <b>M</b> — карта, <b>R</b> — ко входу.</p>
+ <button id="reset" class="button" type="button">Вернуться ко входу</button>
+ <button id="dismiss-help" class="button" type="button">Понятно</button>
+</aside>
+<footer id="controls" hidden>
+ <div id="joystick" role="group" aria-label="Движение: перетаскивайте круг"><span id="stick"></span><span class="joystick-caption">Идти</span></div>
+ <button id="action" class="button action" type="button" hidden>Открыть</button>
+ <button id="flashlight" class="button flashlight" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 6 0 2 5-2 3v9H5v-9L3 8Zm0 5h8M7 14h2M16 5l4-2M17 8h5M16 11l4 2"/></svg><span>Фонарь <small id="flash-state">включён</small></span></button>
+</footer>
+<script type="module" src="school/main.js"></script>
+</body></html>

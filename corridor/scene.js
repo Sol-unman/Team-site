@@ -14,6 +14,7 @@ function back() {
 }
 listeners($('back'), 'click', back);
 listeners($('retry'), 'click', () => location.reload());
+listeners($('school'), 'click', () => { location.href = 'school.html'; });
 function help(show) { $('instructions').hidden = !show; $('help').setAttribute('aria-expanded', String(show)); if (show) { clearInput(); document.exitPointerLock?.(); } }
 listeners($('help'), 'click', () => help($('instructions').hidden));
 listeners($('dismiss-help'), 'click', () => help(false));
